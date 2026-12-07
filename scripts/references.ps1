@@ -10,6 +10,11 @@
 # Rows with reported times instead of a repo are copied as they are. A solution whose answers differ
 # from Locus's is flagged: its time is not comparable.
 # Python solutions must define read_file(path), part1(data) and part2(data) (scripts\ref_harness.py).
+# Rust solutions are a Cargo project with one binary per day (`path` is its src/bin file) that reads the
+# file at `input_path` and prints part 1's answer, then part 2's. The project is cloned at the commit,
+# built with `cargo build --release`, given our input at `input_path` (in the clone only), and timed as
+# a whole process (`whole_ms`: start-up, reading the input and both parts), since the parts cannot be
+# timed apart without changing their code.
 param(
     [int[]]$Day = @(),
     [int]$Runs = 5
@@ -47,13 +52,9 @@ foreach ($ref in Import-Csv (Join-Path $root 'references.csv')) {
     }
     $input = Join-Path $root "locus\day$dd\day${dd}_input.txt"
     if (-not (Test-Path $input)) { Write-Host "day $n ($($ref.who)): skipped, no input"; continue }
-    if ($ref.language -ne 'Python') { Write-Warning "day $n ($($ref.who)): no runner for $($ref.language)"; continue }
-
-    $file = Join-Path $cache ("{0}\{1}" -f ($ref.repo -replace '/', '_'), ($ref.commit + '_' + ($ref.path -replace '[\\/ ]', '_')))
-    if (-not (Test-Path $file)) {
-        New-Item -ItemType Directory -Force (Split-Path $file) | Out-Null
-        $url = "https://raw.githubusercontent.com/$($ref.repo)/$($ref.commit)/" + (($ref.path -split '/' | ForEach-Object { [uri]::EscapeDataString($_) }) -join '/')
-        Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $file
+    if ($ref.language -ne 'Python' -and $ref.language -ne 'Rust') {
+        Write-Warning "day $n ($($ref.who)): no runner for $($ref.language)"
+        continue
     }
 
     if (-not $locusAnswers.ContainsKey($n)) {
@@ -65,6 +66,58 @@ foreach ($ref in Import-Csv (Join-Path $root 'references.csv')) {
             }
         }
         $locusAnswers[$n] = $answers
+    }
+
+    if ($ref.language -eq 'Rust') {
+        if (-not (Get-Command cargo -ErrorAction SilentlyContinue)) {
+            Write-Warning "day $n ($($ref.who)): cargo not found; install Rust with rustup"
+            continue
+        }
+        $dir = Join-Path $cache ("{0}@{1}" -f ($ref.repo -replace '/', '_'), $ref.commit.Substring(0, 12))
+        if (-not (Test-Path (Join-Path $dir 'Cargo.toml'))) {
+            New-Item -ItemType Directory -Force $dir | Out-Null
+            git -C $dir init -q
+            git -C $dir fetch -q --depth 1 "https://github.com/$($ref.repo).git" $ref.commit
+            git -C $dir checkout -q FETCH_HEAD
+        }
+        $bin = [IO.Path]::GetFileNameWithoutExtension($ref.path)
+        $rust = (& rustc --version) -replace '^rustc (\S+).*', 'Rust $1'
+        Push-Location $dir
+        try {
+            cargo build --release --quiet --bin $bin 2>$null
+            if ($LASTEXITCODE -ne 0) { Write-Warning "day $n ($($ref.who)): cargo build failed"; continue }
+            Copy-Item $input (Join-Path $dir $ref.input_path) -Force
+            $binExe = Join-Path $dir "target\release\$bin.exe"
+            $times = @()
+            for ($i = 0; $i -lt $Runs; $i++) {
+                $sw = [Diagnostics.Stopwatch]::StartNew()
+                $printed = @(& $binExe 2>$null | Where-Object { $_.Trim() -ne '' })
+                $sw.Stop()
+                $times += $sw.Elapsed.TotalMilliseconds
+            }
+        }
+        finally { Pop-Location }
+        $same = $true
+        foreach ($part in 1, 2) {
+            $answer = if ($printed.Count -ge $part) { (-split $printed[$part - 1])[-1] } else { '' }
+            if ($locusAnswers[$n].ContainsKey($part) -and $locusAnswers[$n][$part] -ne $answer) {
+                $same = $false
+                Write-Warning "day $n part $part ($($ref.who)): answer $answer differs from Locus's $($locusAnswers[$n][$part])"
+            }
+        }
+        $row = [pscustomobject]@{ day = $n; who = $ref.who; language = $rust; part1_ms = ''; part2_ms = ''
+            whole_ms = [math]::Round((Get-Median $times), 2); how = 'measured'
+            answers = $(if ($same) { 'same' } else { 'differ' }); measured = (Get-Date -Format 'yyyy-MM-dd'); note = $ref.note }
+        $rows = @($rows | Where-Object { -not ([int]$_.day -eq $n -and $_.who -eq $row.who -and $_.how -eq 'measured') }) + $row
+        Write-Host ("day {0} {1} ({2}): whole process {3} ms, answers {4}" -f $n, $ref.who, $rust, $row.whole_ms, $row.answers)
+        continue
+    }
+
+    $file = Join-Path $cache ("{0}\{1}" -f ($ref.repo -replace '/', '_'), ($ref.commit + '_' + ($ref.path -replace '[\\/ ]', '_')))
+    if (-not (Test-Path $file)) {
+        New-Item -ItemType Directory -Force (Split-Path $file) | Out-Null
+        $url = "https://raw.githubusercontent.com/$($ref.repo)/$($ref.commit)/" + (($ref.path -split '/' | ForEach-Object { [uri]::EscapeDataString($_) }) -join '/')
+        Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $file
     }
 
     $ms = @{}; $same = $true
@@ -89,6 +142,9 @@ foreach ($ref in Import-Csv (Join-Path $root 'references.csv')) {
         $row.answers)
 }
 
-$rows | Sort-Object { [int]$_.day }, who, how | Export-Csv $out -NoTypeInformation
+# One column set for every row: Export-Csv takes its columns from the first row only.
+$rows | Sort-Object { [int]$_.day }, who, how |
+    Select-Object day, who, language, part1_ms, part2_ms, whole_ms, how, answers, measured, note |
+    Export-Csv $out -NoTypeInformation
 Write-Host "updated reference-timings.csv"
 & (Join-Path $PSScriptRoot 'timings.ps1') -RenderOnly

@@ -17,7 +17,9 @@ the sibling repo `..\locus`. Add that folder to the session when a puzzle needs 
 - `references.csv`: friends' solutions to compare speed with (repo, path, pinned commit), or times they
   reported. `scripts/references.ps1 [-Day N]` fetches them into `.references\` (gitignored; never commit
   their code), runs each part in fresh processes on our input, checks their answers match ours, and writes
-  `reference-timings.csv`; `TIMINGS.md` then compares them with Locus.
+  `reference-timings.csv`; `TIMINGS.md` then compares them with Locus. Python and Rust have runners.
+  A Rust row names a Cargo project's `src/bin` file and the `input_path` it reads; it is built with
+  `cargo build --release` (Rust is installed through rustup) and timed as a whole process.
 - `scripts/fetch-input.ps1 <day>`: downloads an input with the user's `$env:AOC_SESSION` cookie.
   Never ask for, print, or handle the cookie yourself; the user runs this.
 

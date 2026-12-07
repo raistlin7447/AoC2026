@@ -143,31 +143,37 @@ if (Test-Path $refFile) {
         'Friends'' solutions to the same puzzles. "Measured" rows ran on this machine with the same input, timed',
         'like Locus (parsing and solving inside one fresh process, median of several runs) by',
         '`scripts\references.ps1`; their code stays out of this repo (`references.csv` pins where it is).',
+        'Rust solutions print both answers from one binary, so they are timed as a whole process (start-up,',
+        'reading the input and both parts, already compiled) against the whole `locus run --release`, which',
+        'also compiles the `.loc` file.',
         '"Reported" rows are numbers their authors gave, on other machines. The last column compares each with',
         'Locus in release mode (no contracts, like the others); "slower" there means Locus lost.',
         '',
-        '| Day | Who | Language | Part 1 | Part 2 | How | Locus is |',
-        '| ---: | --- | --- | ---: | ---: | --- | --- |'
+        '| Day | Who | Language | Part 1 | Part 2 | Whole run | How | Locus is |',
+        '| ---: | --- | --- | ---: | ---: | ---: | --- | --- |'
     )
     foreach ($r in ($refs | Sort-Object { [int]$_.day }, who)) {
         $loc = $rows | Where-Object { [int]$_.day -eq [int]$r.day -and $_.mode -eq 'release' -and $_.implementation -eq $impl } |
             Select-Object -First 1
         $cmp = @()
-        foreach ($p in 1, 2) {
-            $theirs = $r."part${p}_ms"; $ours = if ($loc) { $loc."part${p}_ms" } else { '' }
+        foreach ($p in '1', '2', 'whole') {
+            $label = if ($p -eq 'whole') { 'whole run' } else { "part $p" }
+            $theirs = if ($p -eq 'whole') { $r.whole_ms } else { $r."part${p}_ms" }
+            $ours = if (-not $loc) { '' } elseif ($p -eq 'whole') { $loc.whole_run_ms } else { $loc."part${p}_ms" }
             if ("$theirs" -eq '' -or "$ours" -eq '' -or [double]$ours -eq 0) { continue }
             $ratio = [double]$theirs / [double]$ours
             if ($ratio -ge 1) {
-                $cmp += ('part {0} {1:N1}x faster' -f $p, $ratio)
+                $cmp += ('{0} {1:N1}x faster' -f $label, $ratio)
             } else {
-                $cmp += ('part {0} {1:N1}x **slower**' -f $p, (1 / $ratio))
-                $slower += "day $($r.day) part $p ($($r.who), $($r.language), $($r.how)): $(Format-Ms $theirs) vs Locus $(Format-Ms $ours)"
+                $cmp += ('{0} {1:N1}x **slower**' -f $label, (1 / $ratio))
+                $slower += "day $($r.day) $label ($($r.who), $($r.language), $($r.how)): $(Format-Ms $theirs) vs Locus $(Format-Ms $ours)"
             }
         }
         $how = $r.how
         if ($r.answers -eq 'differ') { $how += ', answers differ' }
         if ($r.note) { $how += "; $($r.note)" }
-        $md += "| $($r.day) | $($r.who) | $($r.language) | $(Format-Ms $r.part1_ms) | $(Format-Ms $r.part2_ms) | $how | " +
+        $md += "| $($r.day) | $($r.who) | $($r.language) | $(Format-Ms $r.part1_ms) | $(Format-Ms $r.part2_ms) | " +
+            "$(Format-Ms $r.whole_ms) | $how | " +
             "$($cmp -join ', ') |"
     }
 }
