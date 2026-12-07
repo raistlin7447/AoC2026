@@ -64,6 +64,92 @@ const examples = """
   #####
   """
 
+// Part 2's example maps, where squares may be rotated.
+const rotated_examples = """
+  #...#
+  .....
+  .....
+  .....
+  #...#
+
+  .#...
+  ....#
+  .....
+  #....
+  ...#.
+
+  ..#..
+  .....
+  #...#
+  .....
+  ..#..
+
+  ....#..
+  .......
+  #......
+  .......
+  ......#
+  .......
+  ..#....
+
+  #..#..#
+  .......
+  .......
+  #..#..#
+  .......
+  .......
+  #..#..#
+
+  ..#....
+  ....#..
+  .#....#
+  ...#...
+  #....#.
+  ..#....
+  ....#..
+
+  #.###
+  .##.#
+  ##.##
+  .#.#.
+  .##.#
+
+  #######
+  #######
+  #######
+  #######
+  #######
+  #######
+  #######
+  """
+
+type Point = record
+  r: Int
+  c: Int
+end Point
+
+def plus(p: Point, d: Point) -> Point
+body
+  Point(p.r + d.r, p.c + d.c)
+end plus
+
+def minus(p: Point, d: Point) -> Point
+body
+  Point(p.r - d.r, p.c - d.c)
+end minus
+
+// Every tree on the map.
+def trees(input: Text) -> Set[Point]
+body
+  var out = empty_set()
+  for r, row in lines(input) do
+    for c, ch in chars(row) do
+      if ch == "#" then out.add(Point(r, c)) end if
+    end for
+  end for
+  out
+end trees
+
 def part1(input: Text) -> Int
   why "Counts grid-aligned squares with a tree at each corner."
   test part1_examples
@@ -83,10 +169,27 @@ body
 end part1
 
 def part2(input: Text) -> Int
+  why "Counts squares at any rotation with a tree at each corner."
+  test part2_examples
 body
-  0
+  let all = trees(input)
+  // Each pair of trees is a side; the square lies a quarter turn of that side to one side or the other.
+  // Every square is found once from each of its four sides.
+  var sides = 0
+  for Pair(a, b) in all.pairs() do
+    let side = b.minus(a)
+    let turn = Point(side.c, -side.r)
+    if all.contains(a.plus(turn)) and all.contains(b.plus(turn)) then sides += 1 end if
+    if all.contains(a.minus(turn)) and all.contains(b.minus(turn)) then sides += 1 end if
+  end for
+  assert(sides % 4 == 0, "every square has four sides")
+  sides / 4
 end part2
 
 test part1_examples
   examples.split("\n\n").map(part1) == [1, 1, 1, 1, 2, 2, 2, 2, 5, 30]
 end part1_examples
+
+test part2_examples
+  rotated_examples.split("\n\n").map(part2) == [1, 1, 1, 1, 6, 6, 5, 196]
+end part2_examples
