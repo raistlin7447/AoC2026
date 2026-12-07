@@ -1,0 +1,45 @@
+namespace day01
+
+const example = """
+  57
+  57
+  55
+  57
+  76
+  78
+  57
+  45
+  43
+  78
+  43
+  76
+  43
+  78
+  57
+  45
+  57
+  76
+  43
+  43
+  76
+  """
+
+def part1(input: Text) -> Int
+  why "Multiplies together the three most common IDs."
+  test part1_example
+body
+  ints(input).counts().entries()
+    .sort_by(fn(e) => -e.second)
+    .take(3)
+    .map(fn(e) => e.first)
+    .product()
+end part1
+
+def part2(input: Text) -> Int
+body
+  0
+end part2
+
+test part1_example
+  part1(example) == 186276
+end part1_example
