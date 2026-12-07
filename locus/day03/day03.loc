@@ -1,0 +1,92 @@
+namespace day03
+
+// The puzzle's example maps, separated by blank lines.
+const examples = """
+  #...#
+  .....
+  .....
+  .....
+  #...#
+
+  .#..#
+  .....
+  .....
+  .#..#
+  .....
+
+  .....
+  .....
+  .##..
+  .##..
+  .....
+
+  #.###
+  .##.#
+  ##.##
+  .#.#.
+  .##.#
+
+  #..#
+  .##.
+  .##.
+  #..#
+
+  #...#
+  .....
+  ..#.#
+  .....
+  #.#.#
+
+  #...#..
+  .......
+  ..#...#
+  .......
+  #...#..
+  .......
+  ..#...#
+
+  .##..
+  .##.#
+  .....
+  #.##.
+  ..##.
+
+  #.#.#
+  .....
+  #.#.#
+  .....
+  #.#.#
+
+  #####
+  #####
+  #####
+  #####
+  #####
+  """
+
+def part1(input: Text) -> Int
+  why "Counts grid-aligned squares with a tree at each corner."
+  test part1_examples
+body
+  let grid = lines(input).map(chars)
+  var total = 0
+  for r, row in grid do
+    let cols = (0..row.length()).filter(fn(c) => row[c] == "#")
+    for Pair(left, right) in cols.pairs() do
+      let below = r + right - left
+      if below < grid.length() and grid[below][left] == "#" and grid[below][right] == "#" then
+        total += 1
+      end if
+    end for
+  end for
+  total
+end part1
+
+def part2(input: Text) -> Int
+body
+  0
+end part2
+
+test part1_examples
+  examples.split("\n\n").map(part1) == [1, 1, 1, 1, 2, 2, 2, 2, 5, 30]
+end part1_examples
