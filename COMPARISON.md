@@ -3,7 +3,8 @@
 Each day from 6 on, three fresh Claude sessions solve the same puzzle with the same model and the same
 example-first workflow: one in Locus, one in Python, one in Rust, none seeing another's code
 (protocol in [BASELINE.md](BASELINE.md)). Written by `scripts\baseline.ps1`; do not edit by hand.
-Days 1-5 have no baseline: their Locus solutions came first, so any later session would know the approach.
+Days 1-5 were backfilled after their Locus solutions (see BASELINE.md): Locus has no iteration numbers there,
+so compare their iteration columns only between Python and Rust.
 
 Iteration (from each language's toolchain log): minutes from the session's start on a part to the first
 test run that passed that part's example ("Example"), and to the first run that printed the final
@@ -19,5 +20,18 @@ The best value of a day is in bold.
 
 | Day | Language | Example 1 | Answer 1 | Example 2 | Answer 2 | Total | Commands | Failed | Compile errors | Failing tests | Runtime errors | Size | Part 1 | Part 2 | Whole run |
 | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-
-No day has baselines yet: day 6 is the first.
+| 1 | Locus go 0.1.0 | - | - | - | - | - | - | - | - | - | - | 425 | 0.21 ms | 0.18 ms | 9.70 ms |
+| 1 | Python 3.14.1 | 0:09 | 0:11 | 0:06 | 0:07 | **0:18** | **4** | **0** | 0 | 0 | 0 | **287** | 0.31 ms | 0.21 ms | 88 ms |
+| 1 | Rust 1.100.1 | 0:13 | 0:16 | 0:09 | 0:12 | 0:28 | **4** | **0** | 0 | 0 | 0 | 569 | **0.07 ms** | **0.05 ms** | **7.50 ms** |
+| 2 | Locus go 0.1.0 | - | - | - | - | - | - | - | - | - | - | 794 | 0.11 ms | 0.05 ms | 9.40 ms |
+| 2 | Python 3.14.1 | 0:10 | 0:10 | 0:10 | 0:10 | **0:20** | **4** | **0** | 0 | 0 | 0 | **465** | 0.07 ms | 0.05 ms | 87 ms |
+| 2 | Rust 1.100.1 | 0:15 | 0:17 | 0:13 | 0:15 | 0:32 | **4** | **0** | 0 | 0 | 0 | 708 | **0.01 ms** | **0.01 ms** | **7.40 ms** |
+| 3 | Locus go 0.1.0 | - | - | - | - | - | - | - | - | - | - | **785** | 0.75 ms | 60 ms | 71 ms |
+| 3 | Python 3.14.1 | 0:15 | 0:16 | 0:17 | 0:17 | **0:33** | **4** | **0** | 0 | 0 | 0 | 1020 | 1.30 ms | 119 ms | 201 ms |
+| 3 | Rust 1.100.1 | 0:20 | 0:20 | 0:18 | 0:18 | 0:38 | **4** | **0** | 0 | 0 | 0 | 952 | **0.08 ms** | **2.55 ms** | **9.40 ms** |
+| 4 | Locus go 0.1.0 | - | - | - | - | - | - | - | - | - | - | 653 | 2.13 ms | 11 ms | 21 ms |
+| 4 | Python 3.14.1 | 0:11 | 0:11 | 0:09 | 0:09 | **0:20** | **4** | **0** | 0 | 0 | 0 | **372** | 4.15 ms | 3.63 ms | 90 ms |
+| 4 | Rust 1.100.1 | 0:15 | 0:18 | 0:11 | 0:14 | 0:32 | **4** | **0** | 0 | 0 | 0 | 443 | **0.17 ms** | **0.16 ms** | **7.00 ms** |
+| 5 | Locus go 0.1.0 | - | - | - | - | - | - | - | - | - | - | 886 | 0.07 ms | 8.44 ms | 18 ms |
+| 5 | Python 3.14.1 | 0:14 | 0:14 | 0:07 | 0:07 | **0:21** | **4** | **0** | 0 | 0 | 0 | **833** | 0.13 ms | 15 ms | 98 ms |
+| 5 | Rust 1.100.1 | 0:26 | 0:29 | 0:13 | 0:16 | 0:45 | **4** | **0** | 0 | 0 | 0 | 1672 | **0.04 ms** | **3.22 ms** | **10 ms** |
