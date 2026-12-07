@@ -24,24 +24,26 @@ const example = """
   76
   """
 
-// Each distinct ID with how many times it appears.
-def id_counts(input: Text) -> List[Pair[Int, Int]]
+// Each distinct ID with how many times it appears. The contracts check the counts against the IDs.
+def id_counts(ids: List[Int]) -> List[Pair[Int, Int]]
+  ensures result.map(_.second).sum() == ids.length()
+  ensures result.all(fn(e) => ids.count(_ == e.first) == e.second)
 body
-  ints(input).counts().entries()
+  ids.counts().entries()
 end id_counts
 
 def part1(input: Text) -> Int
   why "Multiplies together the three most common IDs."
   test part1_example
 body
-  id_counts(input).sort_by_desc(fn(e) => e.second).take(3).map(fn(e) => e.first).product()
+  id_counts(ints(input)).sort_by_desc(_.second).take(3).map(_.first).product()
 end part1
 
 def part2(input: Text) -> Int
   why "Multiplies together the three least common IDs."
   test part2_example
 body
-  id_counts(input).sort_by(fn(e) => e.second).take(3).map(fn(e) => e.first).product()
+  id_counts(ints(input)).sort_by(_.second).take(3).map(_.first).product()
 end part2
 
 test part1_example
