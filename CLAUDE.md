@@ -22,7 +22,9 @@ the sibling repo `..\locus`. Add that folder to the session when a puzzle needs 
   `cargo build --release` (Rust is installed through rustup) and timed as a whole process.
 - `scripts/fetch-input.ps1 <day>`: downloads a day's input. It reads the user's AoC session cookie
   from Windows Credential Manager (generic credential `adventofcode-session`), or `$env:AOC_SESSION`.
-  Run it yourself; it prints neither the cookie nor any response body. Never read, print or pass the
+  Run it yourself, from the PowerShell tool and spelled exactly `.\scripts\fetch-input.ps1 <day>` from
+  this folder (the form the user's permission rule allows); it prints neither the cookie nor any
+  response body. Never read, print or pass the
   cookie any other way (no `cmdkey`, no credential APIs, no echoing the variable), and never ask the
   user to paste it into the chat. When the script says the cookie was rejected, ask the user to save a
   new one in their own terminal: `cmdkey /generic:adventofcode-session /user:aoc /pass`.
