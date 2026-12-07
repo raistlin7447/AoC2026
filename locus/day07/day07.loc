@@ -1,0 +1,231 @@
+namespace day07
+
+// The puzzle's example location instructions.
+const example = """
+  A is at 10606,13707
+  B is +17,-161 from A
+  C is -91,+60 from D
+  E is at 10379,13888
+  G is +0,-0 from H
+  SHOVEL is between F and C
+  F is at 9960,13817
+  D is between E and B
+  """
+
+// Part 2 has no example; here X is found only by working back from B, which is known two ways.
+const example2 = """
+  A is at 10,20
+  B is between A and X
+  B is +3,-4 from C
+  C is at 1,2
+  """
+
+// Here no instruction has a single unknown: B and X pin each other down.
+const example3 = """
+  A is at 10,20
+  B is between A and X
+  X is +6,+6 from B
+  """
+
+// One instruction: a constraint on the location it names and the ones it refers to.
+// A location may be described by several instructions.
+type Rule = union
+  At(Text, Pos)
+  From(Text, Pos, Text)
+  Between(Text, Text, Text)
+end Rule
+
+def rules(input: Text) -> List[Rule]
+body
+  lines(input).map(fn(line) => match line
+    name ++ " is at " ++ xy -> do
+      let v = ints(xy)
+      At(name, Pos(v[0], v[1]))
+    end do
+    name ++ " is between " ++ a ++ " and " ++ b -> Between(name, a, b)
+    name ++ " is " ++ d ++ " from " ++ x -> do
+      let v = ints(d)
+      From(name, Pos(v[0], v[1]), x)
+    end do
+    _ -> fail("bad line: " ++ line)
+  end match)
+end rules
+
+def half(p: Pos) -> Pos
+  requires p.r % 2 == 0 and p.c % 2 == 0
+body
+  Pos(p.r / 2, p.c / 2)
+end half
+
+// The one location `rule` pins down, when every other location it mentions is known.
+def solve(rule: Rule, known: Map[Text, Pos]) -> Option[Pair[Text, Pos]]
+body
+  match rule
+    At(n, p) -> if known.contains(n) then None else Some(pair(n, p)) end if
+    From(n, d, x) ->
+      if known.contains(n) == known.contains(x) then None
+      elif known.contains(x) then Some(pair(n, known[x] + d))
+      else Some(pair(x, known[n] - d))
+      end if
+    Between(n, a, b) ->
+      if [n, a, b].count(known.contains(_)) != 2 then None
+      elif not known.contains(n) then Some(pair(n, half(known[a] + known[b])))
+      elif not known.contains(a) then Some(pair(a, known[n] + known[n] - known[b]))
+      else Some(pair(b, known[n] + known[n] - known[a]))
+      end if
+  end match
+end solve
+
+// Whether `rule` holds, once every location it mentions is known.
+def holds(rule: Rule, known: Map[Text, Pos]) -> Bool
+body
+  match rule
+    At(n, p) -> not known.contains(n) or known[n] == p
+    From(n, d, x) -> not (known.contains(n) and known.contains(x)) or known[n] == known[x] + d
+    Between(n, a, b) ->
+      not [n, a, b].all(known.contains(_)) or known[n] + known[n] == known[a] + known[b]
+  end match
+end holds
+
+// Every location the instructions pin down, found by repeated passes until none is added.
+def locate(rs: List[Rule]) -> Map[Text, Pos]
+  ensures rs.all(holds(_, result))
+body
+  var known = empty_map()
+  var progress = true
+  while progress do
+    progress = false
+    for rule in rs do
+      let s = solve(rule, known)
+      if s.is_some() then
+        let np = s.unwrap()
+        known[np.first] = np.second
+        progress = true
+      end if
+    end for
+  end while
+  known
+end locate
+
+// A linear equation over the unknown locations: sum of coef[name] * name == Pos(x, y).
+type Eq = record
+  coef: Map[Text, Int]
+  x: Int
+  y: Int
+end Eq
+
+// `rule` as an equation, with every known location moved to the right-hand side.
+def equation(rule: Rule, known: Map[Text, Pos]) -> Eq
+body
+  let terms = match rule
+    At(n, _) -> [pair(n, 1)]
+    From(n, _, x) -> [pair(n, 1), pair(x, -1)]
+    Between(n, a, b) -> [pair(n, 2), pair(a, -1), pair(b, -1)]
+  end match
+  let rhs = match rule
+    At(_, p) -> p
+    From(_, d, _) -> d
+    Between(_, _, _) -> Pos(0, 0)
+  end match
+  var coef = empty_map(0)
+  var x = rhs.r
+  var y = rhs.c
+  for Pair(n, k) in terms do
+    if known.contains(n) then
+      x -= k * known[n].r
+      y -= k * known[n].c
+    else
+      coef[n] += k
+    end if
+  end for
+  Eq { coef: map_of(coef.entries().filter(_.second != 0)), x: x, y: y }
+end equation
+
+// a * e - b * f, divided through by the gcd of what is left.
+def combine(a: Int, e: Eq, b: Int, f: Eq) -> Eq
+body
+  var coef = empty_map(0)
+  for n, k in e.coef do coef[n] += a * k end for
+  for n, k in f.coef do coef[n] -= b * k end for
+  let terms = coef.entries().filter(_.second != 0)
+  let x = a * e.x - b * f.x
+  let y = a * e.y - b * f.y
+  let g = terms.map(_.second).fold(gcd(x, y), gcd)
+  let d = if g == 0 then 1 else g end if
+  Eq { coef: map_of(terms.map(fn(t) => pair(t.first, t.second / d))), x: x / d, y: y / d }
+end combine
+
+// Where `target` must be: propagation first, then exact Gauss-Jordan elimination over the
+// unknowns that share equations with it.
+def position(input: Text, target: Text) -> Pos
+body
+  let rs = rules(input)
+  let known = locate(rs)
+  if known.contains(target) then return known[target] end if
+  let eqs = rs.map(equation(_, known)).filter(not _.coef.is_empty())
+  var uses = empty_map([])
+  for i, e in eqs do
+    for n in e.coef.keys() do uses[n].push(i) end for
+  end for
+  let group = bfs(target, fn(n) => uses[n].flat_map(eqs[_].coef.keys())).keys()
+  var solved = []
+  var pivot = empty_map()
+  for i in unique(group.flat_map(uses[_])) do
+    var e = eqs[i]
+    for n in e.coef.keys() do
+      if pivot.contains(n) and e.coef.contains(n) then
+        let s = solved[pivot[n]]
+        e = combine(s.coef[n], e, e.coef[n], s)
+      end if
+    end for
+    if e.coef.is_empty() then
+      assert(e.x == 0 and e.y == 0, "inconsistent instructions")
+      continue
+    end if
+    let v = e.coef.keys().first()
+    for j, s in solved do
+      if s.coef.contains(v) then
+        solved[j] = combine(e.coef[v], s, s.coef[v], e)
+      end if
+    end for
+    pivot[v] = solved.length()
+    solved.push(e)
+  end for
+  assert(pivot.contains(target), target ++ " is not pinned down")
+  let row = solved[pivot[target]]
+  assert(row.coef.length() == 1, target ++ " is not pinned down")
+  let k = row.coef[target]
+  assert(row.x % k == 0 and row.y % k == 0, target ++ " is not at whole coordinates")
+  Pos(row.x / k, row.y / k)
+end position
+
+def coords(p: Pos) -> Text
+body
+  str(p.r) ++ "," ++ str(p.c)
+end coords
+
+def part1(input: Text) -> Text
+  why "Follows the location instructions to the SHOVEL's coordinates."
+  test part1_example
+body
+  coords(locate(rules(input))["SHOVEL"])
+end part1
+
+def part2(input: Text) -> Text
+  why "Finds X, which some instructions pin down only when read backwards."
+  test part2_example, part2_loop
+body
+  coords(position(input, "X"))
+end part2
+
+test part1_example
+  part1(example) == "10185,13797"
+end part1_example
+
+test part2_example
+  part2(example2) == "-2,-24"
+end part2_example
+
+test part2_loop
+  part2(example3) == "22,32"
+end part2_loop
