@@ -1,0 +1,42 @@
+namespace day02
+
+const example = """
+  obbvb
+  """
+
+// The waypoint colours, repeating forever from a red one.
+const colors = "roygbv"
+
+// Distance from colour index `from` to the next waypoint of colour index `to`, never zero.
+def hop(from: Int, to: Int) -> Int
+  ensures result >= 1 and result <= 6
+body
+  (to - from - 1) % 6 + 1
+end hop
+
+def part1(input: Text) -> Int
+  why "Total distance the robot travels following its program from a red waypoint."
+  test part1_example, part1_more_examples
+body
+  var at = 0
+  var total = 0
+  for c in chars(trim(input)) do
+    let next = unwrap(index_of(colors, c))
+    total = total + hop(at, next)
+    at = next
+  end for
+  total
+end part1
+
+def part2(input: Text) -> Int
+body
+  0
+end part2
+
+test part1_example
+  part1(example) == 16
+end part1_example
+
+test part1_more_examples
+  ["roygbv", "vbgyor", "vvvvvv"].map(part1) == [11, 30, 35]
+end part1_more_examples
