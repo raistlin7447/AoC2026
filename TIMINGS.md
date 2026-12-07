@@ -15,8 +15,8 @@ both off. The gap between them is what the checks cost.
 | 1 | 10 ms | 10 ms | 27 ms | 0.14 ms | 0.09 ms | rust 0.1.0 | 2026-12-07 |
 | 2 | 0.13 ms | 0.65 ms | 9.50 ms | 0.11 ms | 0.06 ms | go 0.1.0 | 2026-12-07 |
 | 2 | 0.12 ms | 0.51 ms | 7.10 ms | 0.10 ms | 0.06 ms | rust 0.1.0 | 2026-12-07 |
-| 3 | 0.77 ms | 37 ms | 47 ms | 0.77 ms | 37 ms | go 0.1.0 | 2026-12-07 |
-| 3 | 0.76 ms | 39 ms | 46 ms | 0.76 ms | 38 ms | rust 0.1.0 | 2026-12-07 |
+| 3 | 0.76 ms | 31 ms | 41 ms | 0.78 ms | 31 ms | go 0.1.0 | 2026-12-07 |
+| 3 | 0.78 ms | 33 ms | 40 ms | 0.79 ms | 32 ms | rust 0.1.0 | 2026-12-07 |
 | 4 | 2.15 ms | 9.54 ms | 21 ms | 1.96 ms | 9.62 ms | go 0.1.0 | 2026-12-07 |
 | 4 | 1.94 ms | 10 ms | 19 ms | 1.68 ms | 9.99 ms | rust 0.1.0 | 2026-12-07 |
 | 5 | 0.06 ms | 8.39 ms | 18 ms | 0.06 ms | 8.26 ms | go 0.1.0 | 2026-12-07 |
@@ -41,8 +41,8 @@ Locus in release mode (no contracts, like the others); "slower" there means Locu
 | 1 | nforrester | Rust 1.100.1 | - | - | 7.84 ms | measured | whole run 1.2x faster |
 | 2 | Bill | Python 3.14.1 | 0.25 ms | 0.20 ms | - | measured | part 1 2.4x faster, part 2 3.2x faster |
 | 2 | nforrester | Rust 1.100.1 | - | - | 7.05 ms | measured | whole run 1.1x faster |
-| 3 | Bill | Python 3.14.1 | 6.92 ms | 4.53 s | - | measured | part 1 9.1x faster, part 2 120.2x faster |
-| 3 | nforrester | Rust 1.100.1 | - | - | 34 ms | measured | whole run 1.3x **slower** |
+| 3 | Bill | Python 3.14.1 | 6.92 ms | 4.53 s | - | measured | part 1 8.8x faster, part 2 142.4x faster |
+| 3 | nforrester | Rust 1.100.1 | - | - | 34 ms | measured | whole run 1.2x **slower** |
 | 4 | Bill | Python 3.14.1 | 3.32 ms | 68 ms | - | measured | part 1 2.0x faster, part 2 6.8x faster |
 | 4 | nforrester | Rust 1.100.1 | - | - | 10 ms | measured | whole run 1.8x **slower** |
 | 4 | Perry | Python | - | 133 ms | - | reported; part 2 as measured during day 4 (locus PLAN.md); source not on GitHub | part 2 13.3x faster |
