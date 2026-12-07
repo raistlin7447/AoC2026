@@ -5,7 +5,8 @@ Solutions written in [Locus](../locus), a small language built alongside this ye
 ```powershell
 ..\locus\scripts\build.ps1                          # build the compiler once (bin\go\locus.exe)
 .\scripts\locus.ps1 new 1 locus                     # locus\day01\day01.loc from a template
-.\scripts\fetch-input.ps1 1                         # needs $env:AOC_SESSION
+cmdkey /generic:adventofcode-session /user:aoc /pass  # once: save your AoC session cookie (prompts)
+.\scripts\fetch-input.ps1 1                         # download day 1's input with it
 .\scripts\locus.ps1 test locus\day01\day01.loc      # example tests
 .\scripts\locus.ps1 run locus\day01\day01.loc       # answers for your input
 .\scripts\timings.ps1 -Day 1                       # record how fast each part runs

@@ -20,13 +20,18 @@ the sibling repo `..\locus`. Add that folder to the session when a puzzle needs 
   `reference-timings.csv`; `TIMINGS.md` then compares them with Locus. Python and Rust have runners.
   A Rust row names a Cargo project's `src/bin` file and the `input_path` it reads; it is built with
   `cargo build --release` (Rust is installed through rustup) and timed as a whole process.
-- `scripts/fetch-input.ps1 <day>`: downloads an input with the user's `$env:AOC_SESSION` cookie.
-  Never ask for, print, or handle the cookie yourself; the user runs this.
+- `scripts/fetch-input.ps1 <day>`: downloads a day's input. It reads the user's AoC session cookie
+  from Windows Credential Manager (generic credential `adventofcode-session`), or `$env:AOC_SESSION`.
+  Run it yourself; it prints neither the cookie nor any response body. Never read, print or pass the
+  cookie any other way (no `cmdkey`, no credential APIs, no echoing the variable), and never ask the
+  user to paste it into the chat. When the script says the cookie was rejected, ask the user to save a
+  new one in their own terminal: `cmdkey /generic:adventofcode-session /user:aoc /pass`.
 
 ## Solving a day
 
 1. Read `..\locus\spec\REFERENCE.md` and `..\locus\spec\STDLIB.md`. They are the whole language.
-2. `.\scripts\locus.ps1 new <day> locus` creates `locus\dayNN\dayNN.loc`.
+2. `.\scripts\locus.ps1 new <day> locus` creates `locus\dayNN\dayNN.loc`, and
+   `.\scripts\fetch-input.ps1 <day>` downloads the input (once; it skips a day that already has one).
 3. Paste the example into the `const` and write a `test` per example answer before solving.
 4. `.\scripts\locus.ps1 test locus\dayNN\dayNN.loc`, then `.\scripts\locus.ps1 run locus\dayNN\dayNN.loc`.
    Give the user the answers to submit. Never submit them yourself. Always go through
