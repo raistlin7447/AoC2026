@@ -13,8 +13,9 @@
 #     (the Locus solution's, which the user has confirmed on adventofcode.com).
 #   - Part 2 is timed from its own `start`, sent when its text arrived, so the wait for part 1 to be
 #     submitted does not count. Without one it is timed from part 1's answer, and marked.
-#   - Commands, failed commands, compile errors, failing tests and runtime errors after part 1's start,
-#     counted as scripts\drafts.ps1 counts them.
+#   - Commands, failed commands, compile errors, failing tests and runtime errors from part 1's start to
+#     the run that printed both answers, counted as scripts\drafts.ps1 counts them. Later commands (a
+#     language change, a check before committing) are not iteration.
 # Size: scripts\size.py (non-whitespace characters without comments, examples and tests).
 # Speed, release mode: Locus from timings.csv (scripts\timings.ps1, `locus run --release`); Python and Rust
 # measured here the same way: -Runs fresh processes, median part times (inside the process, parsing
@@ -119,7 +120,12 @@ function Get-Session($Events, [int]$N, $Final) {
     $e2 = & $firstExample 2 $t2
     $a2 = & $firstAnswer 2 $t2
     $total = ''
-    if ($a1 -and $a2) { $total = (& $secs $a1 $t1) + (& $secs $a2 $t2) }
+    if ($a1 -and $a2) {
+        $total = (& $secs $a1 $t1) + (& $secs $a2 $t2)
+        $end = $a2
+        $mine = @($mine | Where-Object { (Get-Ts $_) -le $end })
+        $calls = @($calls | Where-Object { (Get-Ts $_) -le $end })
+    }
 
     $diag = @($mine | Where-Object { $_.kind -eq 'diagnostic' })
     $tests = @($mine | Where-Object { $_.kind -eq 'test' -and $_.status -ne 'pass' })
@@ -302,7 +308,8 @@ $md = @(
     'Iteration (from each language''s toolchain log): minutes from the session''s start on a part to the first',
     'test run that passed that part''s example ("Example"), and to the first run that printed the final',
     'answer ("Answer"). Part 2 counts from when its text arrived. "Total" adds the two answer times. Commands',
-    'are test, run and check calls through the wrapper scripts; "Failed" are those that exited with an',
+    'are test, run and check calls through the wrapper scripts, up to the run that printed both answers;',
+    '"Failed" are those that exited with an',
     'error; the mistake columns count compile or syntax errors, failing tests and runtime errors.',
     '"Size" is non-whitespace characters without comments, the example or tests (`scripts\size.py`).',
     '',
