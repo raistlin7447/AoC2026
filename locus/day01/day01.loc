@@ -24,22 +24,30 @@ const example = """
   76
   """
 
+// Each distinct ID with how many times it appears.
+def id_counts(input: Text) -> List[Pair[Int, Int]]
+body
+  ints(input).counts().entries()
+end id_counts
+
 def part1(input: Text) -> Int
   why "Multiplies together the three most common IDs."
   test part1_example
 body
-  ints(input).counts().entries()
-    .sort_by(fn(e) => -e.second)
-    .take(3)
-    .map(fn(e) => e.first)
-    .product()
+  id_counts(input).sort_by_desc(fn(e) => e.second).take(3).map(fn(e) => e.first).product()
 end part1
 
 def part2(input: Text) -> Int
+  why "Multiplies together the three least common IDs."
+  test part2_example
 body
-  0
+  id_counts(input).sort_by(fn(e) => e.second).take(3).map(fn(e) => e.first).product()
 end part2
 
 test part1_example
   part1(example) == 186276
 end part1_example
+
+test part2_example
+  part2(example) == 193050
+end part2_example
