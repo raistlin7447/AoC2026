@@ -1,7 +1,14 @@
 # Advent of Code asks that puzzle inputs are not published.
 *_input.txt
+# Nor puzzle text, which the day's session saves here for the baseline sessions (BASELINE.md).
+puzzles/
 .aoc-session
 # The toolchain log (scripts\locus.ps1) holds local paths; drafts.csv and DRAFTS.md summarize it.
 .locus-log.jsonl
+# The baselines' logs (scripts\py.ps1, scripts\rs.ps1); baseline.csv and COMPARISON.md summarize them.
+.py-log.jsonl
+.rs-log.jsonl
+rust/target/
+__pycache__/
 # Other people's solutions fetched by scripts\references.ps1: their code, not committed here.
 .references/

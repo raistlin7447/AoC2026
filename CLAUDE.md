@@ -3,6 +3,9 @@
 Solutions written in Locus, a language we are building alongside the puzzles. The language lives in
 the sibling repo `..\locus`. Add that folder to the session when a puzzle needs a language change.
 
+From day 6 on, two more fresh sessions solve each puzzle in Python and in Rust, as a baseline for Locus
+(BASELINE.md). If you are one of them, follow BASELINE.md and your brief, not "Solving a day" below.
+
 ## Layout
 
 - `locus/dayNN/dayNN.loc`: the solution, with the puzzle's example in a `const` and `test` blocks
@@ -20,6 +23,11 @@ the sibling repo `..\locus`. Add that folder to the session when a puzzle needs 
   `reference-timings.csv`; `TIMINGS.md` then compares them with Locus. Python and Rust have runners.
   A Rust row names a Cargo project's `src/bin` file and the `input_path` it reads; it is built with
   `cargo build --release` (Rust is installed through rustup) and timed as a whole process.
+- `python/dayNN/dayNN.py`, `rust/src/bin/dayNN.rs` (one Cargo project in `rust/`): the Python and Rust
+  baselines (BASELINE.md), run through `scripts/py.ps1` and `scripts/rs.ps1`, which log like `locus.ps1`
+  to `.py-log.jsonl` and `.rs-log.jsonl`. `scripts/baseline.ps1 [-Day N]` compares the three languages'
+  iteration (time to example and final answers, commands, mistakes), size and release speed in
+  `baseline.csv` and `COMPARISON.md`. `puzzles/dayNN.md` (gitignored) holds the puzzle text for them.
 - `scripts/fetch-input.ps1 <day>`: downloads a day's input. It reads the user's AoC session cookie
   from Windows Credential Manager (generic credential `adventofcode-session`), or `$env:AOC_SESSION`.
   Run it yourself, from the PowerShell tool and spelled exactly `.\scripts\fetch-input.ps1 <day>` from
@@ -31,10 +39,15 @@ the sibling repo `..\locus`. Add that folder to the session when a puzzle needs 
 
 ## Solving a day
 
+0. First command, before anything else: `.\scripts\locus.ps1 start <day>` (and `start <day> 2` first thing
+   when part 2's text arrives). Then save the puzzle text to `puzzles\dayNN.md` and start the Python and
+   Rust baseline sessions with the brief in BASELINE.md ("Running a day with baselines"), or propose them
+   if the user has not asked for them. Pass on part 2 and AoC's verdicts to them as that section says.
 1. Read `..\locus\spec\REFERENCE.md` and `..\locus\spec\STDLIB.md`. They are the whole language.
 2. `.\scripts\locus.ps1 new <day> locus` creates `locus\dayNN\dayNN.loc`, and
    `.\scripts\fetch-input.ps1 <day>` downloads the input (once; it skips a day that already has one).
-3. Paste the example into the `const` and write a `test` per example answer before solving.
+3. Paste the example into the `const` and write a `test` per example answer (`part1_example`,
+   `part2_example`) before solving and before the first test run.
 4. `.\scripts\locus.ps1 test locus\dayNN\dayNN.loc`, then `.\scripts\locus.ps1 run locus\dayNN\dayNN.loc`.
    Give the user the answers to submit. Never submit them yourself. Always go through
    `scripts\locus.ps1` (not the binary directly) while writing a solution, so every mistake is logged.
@@ -45,9 +58,10 @@ the sibling repo `..\locus`. Add that folder to the session when a puzzle needs 
    day still passes.
 7. Once the user confirms both answers, record the speed: `.\scripts\timings.ps1 -Day <day>` updates
    `timings.csv` and `TIMINGS.md`, and `.\scripts\drafts.ps1 -Day <day>` updates `drafts.csv` and
-   `DRAFTS.md`. Commit them with the day's part 2. Mention the part times (both modes) to the user, and
-   the mistakes the log counted. When a code recurs or a fix pointed the wrong way, improve the
-   diagnostic in `..\locus` (see `hints.go`) and note it in `..\locus\PLAN.md`'s friction log.
+   `DRAFTS.md`. Once both baselines have the answers, `.\scripts\baseline.ps1 -Day <day>` updates
+   `baseline.csv` and `COMPARISON.md`. Commit them with the day's part 2. Mention the part times (both
+   modes) to the user, and the mistakes the log counted. When a code recurs or a fix pointed the wrong
+   way, improve the diagnostic in `..\locus` (see `hints.go`) and note it in `..\locus\PLAN.md`'s friction log.
    When a language change could affect speed, rerun `.\scripts\timings.ps1` for all days and commit
    the refresh.
 8. When the user shares a friend's solution, add it to `references.csv` (pin the commit) and run

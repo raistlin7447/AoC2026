@@ -18,4 +18,10 @@ Run times for every day are in [TIMINGS.md](TIMINGS.md), beside friends' solutio
 (`references.csv`, measured by `scripts\references.ps1`). [DRAFTS.md](DRAFTS.md) counts the mistakes
 made while writing each day (compile errors, failing tests), from day 5 on.
 
-Puzzle inputs are not committed, as Advent of Code asks.
+From day 6 on, fresh Claude sessions also solve each puzzle in Python and in Rust under the same protocol,
+without seeing the Locus solution, so Locus can be compared with what an LLM writes today: time to the
+example and final answers, toolchain commands and mistakes, solution size, and release-mode speed.
+[BASELINE.md](BASELINE.md) is the protocol (`scripts\py.ps1`, `scripts\rs.ps1`) and
+[COMPARISON.md](COMPARISON.md) the results (`scripts\baseline.ps1`).
+
+Puzzle inputs and puzzle text are not committed, as Advent of Code asks.
