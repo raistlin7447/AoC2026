@@ -10,3 +10,4 @@ Machine: 13th Gen Intel(R) Core(TM) i5-13600K. Default mode (contracts and runti
 | ---: | ---: | ---: | ---: | --- | --- |
 | 1 | 0.42 ms | 0.40 ms | 11 ms | go 0.1.0 | 2026-12-06 |
 | 2 | 0.26 ms | 0.99 ms | 11 ms | go 0.1.0 | 2026-12-06 |
+| 3 | 4.10 ms | 594 ms | 623 ms | go 0.1.0 | 2026-12-06 |
