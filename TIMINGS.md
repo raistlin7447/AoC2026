@@ -11,11 +11,11 @@ both off. The gap between them is what the checks cost.
 
 | Day | Part 1 | Part 2 | Whole run | Part 1 (release) | Part 2 (release) | Implementation | Measured |
 | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |
-| 1 | 11 ms | 10 ms | 33 ms | 0.21 ms | 0.20 ms | go 0.1.0 | 2026-12-07 |
-| 2 | 0.15 ms | 0.65 ms | 13 ms | 0.13 ms | 0.06 ms | go 0.1.0 | 2026-12-07 |
-| 3 | 0.81 ms | 76 ms | 89 ms | 0.81 ms | 75 ms | go 0.1.0 | 2026-12-07 |
-| 4 | 4.31 ms | 25 ms | 42 ms | 4.17 ms | 25 ms | go 0.1.0 | 2026-12-07 |
-| 5 | 0.06 ms | 8.86 ms | 21 ms | 0.07 ms | 9.27 ms | go 0.1.0 | 2026-12-07 |
+| 1 | 9.47 ms | 9.72 ms | 31 ms | 0.21 ms | 0.19 ms | go 0.1.0 | 2026-12-07 |
+| 2 | 0.13 ms | 0.62 ms | 13 ms | 0.11 ms | 0.05 ms | go 0.1.0 | 2026-12-07 |
+| 3 | 0.78 ms | 65 ms | 79 ms | 0.74 ms | 64 ms | go 0.1.0 | 2026-12-07 |
+| 4 | 2.28 ms | 11 ms | 24 ms | 2.16 ms | 11 ms | go 0.1.0 | 2026-12-07 |
+| 5 | 0.06 ms | 8.12 ms | 20 ms | 0.07 ms | 8.07 ms | go 0.1.0 | 2026-12-07 |
 
 ## Other implementations
 
@@ -30,14 +30,14 @@ Locus in release mode (no contracts, like the others); "slower" there means Locu
 
 | Day | Who | Language | Part 1 | Part 2 | Whole run | How | Locus is |
 | ---: | --- | --- | ---: | ---: | ---: | --- | --- |
-| 1 | Bill | Python 3.14.1 | 1.59 ms | 0.48 ms | - | measured | part 1 7.7x faster, part 2 2.5x faster |
-| 1 | nforrester | Rust 1.100.1 | - | - | 7.84 ms | measured | whole run 1.5x **slower** |
-| 2 | Bill | Python 3.14.1 | 0.25 ms | 0.20 ms | - | measured | part 1 1.9x faster, part 2 3.5x faster |
+| 1 | Bill | Python 3.14.1 | 1.59 ms | 0.48 ms | - | measured | part 1 7.6x faster, part 2 2.6x faster |
+| 1 | nforrester | Rust 1.100.1 | - | - | 7.84 ms | measured | whole run 1.6x **slower** |
+| 2 | Bill | Python 3.14.1 | 0.25 ms | 0.20 ms | - | measured | part 1 2.2x faster, part 2 3.6x faster |
 | 2 | nforrester | Rust 1.100.1 | - | - | 7.05 ms | measured | whole run 1.6x **slower** |
-| 3 | Bill | Python 3.14.1 | 6.92 ms | 4.53 s | - | measured | part 1 8.5x faster, part 2 60.7x faster |
-| 3 | nforrester | Rust 1.100.1 | - | - | 34 ms | measured | whole run 2.6x **slower** |
-| 4 | Bill | Python 3.14.1 | 3.32 ms | 68 ms | - | measured | part 1 1.3x **slower**, part 2 2.7x faster |
-| 4 | nforrester | Rust 1.100.1 | - | - | 10 ms | measured | whole run 4.2x **slower** |
-| 4 | Perry | Python | - | 133 ms | - | reported; part 2 as measured during day 4 (locus PLAN.md); source not on GitHub | part 2 5.2x faster |
-| 5 | Bill | Python 3.14.1 | 0.35 ms | 12 ms | - | measured | part 1 5.4x faster, part 2 1.3x faster |
-| 5 | nforrester | Rust 1.100.1 | - | - | 13 ms | measured | whole run 1.7x **slower** |
+| 3 | Bill | Python 3.14.1 | 6.92 ms | 4.53 s | - | measured | part 1 9.3x faster, part 2 70.7x faster |
+| 3 | nforrester | Rust 1.100.1 | - | - | 34 ms | measured | whole run 2.3x **slower** |
+| 4 | Bill | Python 3.14.1 | 3.32 ms | 68 ms | - | measured | part 1 1.5x faster, part 2 6.4x faster |
+| 4 | nforrester | Rust 1.100.1 | - | - | 10 ms | measured | whole run 2.4x **slower** |
+| 4 | Perry | Python | - | 133 ms | - | reported; part 2 as measured during day 4 (locus PLAN.md); source not on GitHub | part 2 12.6x faster |
+| 5 | Bill | Python 3.14.1 | 0.35 ms | 12 ms | - | measured | part 1 5.4x faster, part 2 1.5x faster |
+| 5 | nforrester | Rust 1.100.1 | - | - | 13 ms | measured | whole run 1.5x **slower** |
