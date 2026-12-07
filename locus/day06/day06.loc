@@ -1,0 +1,46 @@
+namespace day06
+
+// The puzzle's example instruction manual: a 3x3 grid of lights.
+const example = """
+  7-8
+  6-9,8
+  1-4,6
+  5-7,6,2
+  9-2,4
+  3-1
+  8-3
+  """
+
+// Every light's neighbours; each line names some of them, in either direction.
+def wires(input: Text) -> Map[Int, List[Int]]
+body
+  var adj = empty_map()
+  for line in lines(input) do
+    let ids = ints(line)     // "7-8,6" is [7, 8, 6]: a dash after a digit separates
+    let a = ids[0]
+    for b in ids.drop(1) do
+      adj[a] = get_or(adj, a, []) ++ [b]
+      adj[b] = get_or(adj, b, []) ++ [a]
+    end for
+  end for
+  adj
+end wires
+
+def part1(input: Text) -> Int
+  why "Finds the light in the middle of the grid: the one whose farthest corner is nearest."
+  test part1_example
+body
+  let adj = wires(input)
+  let corners = adj.keys().filter(adj[_].length() == 2)
+  let dists = corners.map(bfs(_, fn(v) => adj[v]))
+  adj.keys().min_by(fn(v) => dists.map(_[v]).max())
+end part1
+
+def part2(input: Text) -> Int
+body
+  0
+end part2
+
+test part1_example
+  part1(example) == 6
+end part1_example
