@@ -1,3 +1,5 @@
 # Advent of Code asks that puzzle inputs are not published.
 *_input.txt
 .aoc-session
+# The toolchain log (scripts\locus.ps1) holds local paths; drafts.csv and DRAFTS.md summarize it.
+.locus-log.jsonl

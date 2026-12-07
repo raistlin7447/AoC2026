@@ -9,7 +9,9 @@ the sibling repo `..\locus`. Add that folder to the session when a puzzle needs 
   that check the example answers.
 - `locus/dayNN/dayNN_input.txt`: the user's puzzle input. It is gitignored because AoC asks that
   inputs are not published.
-- `scripts/locus.ps1`: runs the toolchain (`$env:LOCUS`, else `..\locus\bin\go\locus.exe`).
+- `scripts/locus.ps1`: runs the toolchain (`$env:LOCUS`, else `..\locus\bin\go\locus.exe`) and logs
+  every diagnostic, failing test and runtime error to `.locus-log.jsonl` (gitignored).
+- `scripts/drafts.ps1 [-Day N]`: counts those mistakes per day into `drafts.csv` and `DRAFTS.md`.
 - `scripts/timings.ps1 [-Day N]`: measures each day's parts (median of 5 runs), in default and `--release`
   mode, into `TIMINGS.md`.
 - `scripts/fetch-input.ps1 <day>`: downloads an input with the user's `$env:AOC_SESSION` cookie.
@@ -21,14 +23,18 @@ the sibling repo `..\locus`. Add that folder to the session when a puzzle needs 
 2. `.\scripts\locus.ps1 new <day> locus` creates `locus\dayNN\dayNN.loc`.
 3. Paste the example into the `const` and write a `test` per example answer before solving.
 4. `.\scripts\locus.ps1 test locus\dayNN\dayNN.loc`, then `.\scripts\locus.ps1 run locus\dayNN\dayNN.loc`.
-   Give the user the answers to submit. Never submit them yourself.
+   Give the user the answers to submit. Never submit them yourself. Always go through
+   `scripts\locus.ps1` (not the binary directly) while writing a solution, so every mistake is logged.
 5. When Locus gets in the way, improve the language rather than contorting the solution. Follow
    `..\locus\CLAUDE.md`, commit the language change there first, then commit the solution here.
    Log the friction in `..\locus\PLAN.md`.
 6. Before committing here, run `..\locus\scripts\conformance.ps1 -Extra .\locus` so every earlier
    day still passes.
 7. Once the user confirms both answers, record the speed: `.\scripts\timings.ps1 -Day <day>` updates
-   `timings.csv` and `TIMINGS.md`. Commit them with the day's part 2. Mention the part times (both modes) to the user.
+   `timings.csv` and `TIMINGS.md`, and `.\scripts\drafts.ps1 -Day <day>` updates `drafts.csv` and
+   `DRAFTS.md`. Commit them with the day's part 2. Mention the part times (both modes) to the user, and
+   the mistakes the log counted. When a code recurs or a fix pointed the wrong way, improve the
+   diagnostic in `..\locus` (see `hints.go`) and note it in `..\locus\PLAN.md`'s friction log.
    When a language change could affect speed, rerun `.\scripts\timings.ps1` for all days and commit
    the refresh.
 

@@ -13,6 +13,7 @@ Solutions written in [Locus](../locus), a small language built alongside this ye
 
 Set `$env:LOCUS` to use a different implementation of the language, such as `..\locus\bin\rust\locus.exe`.
 
-Run times for every day are in [TIMINGS.md](TIMINGS.md).
+Run times for every day are in [TIMINGS.md](TIMINGS.md). [DRAFTS.md](DRAFTS.md) counts the mistakes
+made while writing each day (compile errors, failing tests), from day 5 on.
 
 Puzzle inputs are not committed, as Advent of Code asks.
