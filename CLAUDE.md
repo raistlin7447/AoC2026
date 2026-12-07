@@ -65,7 +65,20 @@ From day 6 on, two more fresh sessions solve each puzzle in Python and in Rust, 
    way, improve the diagnostic in `..\locus` (see `hints.go`) and note it in `..\locus\PLAN.md`'s friction log.
    When a language change could affect speed, rerun `.\scripts\timings.ps1` for all days and commit
    the refresh.
-8. When the user shares a friend's solution, add it to `references.csv` (pin the commit) and run
+8. Reflect, once `COMPARISON.md` has the day (the baselines are committed, so reading them no longer
+   affects the timings). Read `python\dayNN\dayNN.py`, `rust\src\bin\dayNN.rs` and the day's rows in
+   `COMPARISON.md`, `TIMINGS.md` and `DRAFTS.md`, and compare them with the Locus solution, against
+   both goals in `..\locus\spec\DESIGN.md`:
+   - Iteration: where Python or Rust said something shorter or more directly (an idiom, a builtin, a
+     pattern), where Locus needed more commands or mistakes, and what Locus's spec or diagnostics
+     could have spared.
+   - Speed: where either baseline is faster, why (algorithm, data structure, or interpreter cost),
+     measured on the same algorithm where possible (profile with `locus run --repeat N --cpuprofile FILE`).
+   Report a ranked list of concrete changes to the language, stdlib, diagnostics or compiler/VM, each
+   with its evidence and expected gain, and log the findings in `..\locus\PLAN.md`'s friction log.
+   Implement only what the user picks; each change follows `..\locus\CLAUDE.md`. A solution in
+   another language is evidence, never code to copy into Locus.
+9. When the user shares a friend's solution, add it to `references.csv` (pin the commit) and run
    `.\scripts\references.ps1 -Day <day>`. `timings.ps1` warns wherever another implementation beats
    Locus (release mode); treat that as a reason to make Locus faster (profile with
    `locus run --repeat N --cpuprofile FILE`), and never let a day that was ahead fall behind.

@@ -66,6 +66,9 @@ The day's Locus session (or the user) does this as soon as the puzzle is out:
 5. Same for part 2. Once both baselines have the accepted answers and committed, and after
    `.\scripts\timings.ps1 -Day <day>`, run `.\scripts\baseline.ps1 -Day <day>` and commit `baseline.csv`
    and `COMPARISON.md` with the day.
+6. Then the day's Locus session reflects on the baselines (CLAUDE.md "Solving a day", step 8): it
+   reads their code and numbers and reports ranked improvements to Locus for the user to choose from.
+   If another session ran baseline.ps1, it messages the Locus session to start this step.
 
 The final answers are those of the Locus solution (`locus run --release`), which the user confirmed. If AoC
 accepted a baseline's answer that Locus did not have, fix the Locus solution before running baseline.ps1.
