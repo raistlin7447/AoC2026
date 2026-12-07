@@ -35,3 +35,16 @@ The best value of a day is in bold.
 | 5 | Locus go 0.1.0 | - | - | - | - | - | - | - | - | - | - | 886 | 0.07 ms | 8.44 ms | 18 ms |
 | 5 | Python 3.14.1 | 0:14 | 0:14 | 0:07 | 0:07 | **0:21** | **4** | **0** | 0 | 0 | 0 | **833** | 0.13 ms | 15 ms | 98 ms |
 | 5 | Rust 1.100.1 | 0:26 | 0:29 | 0:13 | 0:16 | 0:45 | **4** | **0** | 0 | 0 | 0 | 1672 | **0.04 ms** | **3.22 ms** | **10 ms** |
+| 6 | Locus go 0.1.0 | 0:27 | 0:29 | 0:26 | 0:26 | 0:55 | 7 | **0** | 0 | 0 | 0 | **1321** | 4.23 ms | 4.21 ms | 22 ms |
+| 6 | Python 3.14.1 | 0:18 | 0:20 | 0:25 | 0:27 | **0:47** | **4** | **0** | 0 | 0 | 0 | 1817 | 1.66 ms | 2.36 ms | 92 ms |
+| 6 | Rust 1.100.1 | 0:24 | 0:27 | 0:26 | 0:29 | 0:56 | **4** | **0** | 0 | 0 | 0 | 2605 | **0.45 ms** | **0.39 ms** | **7.50 ms** |
+
+## All days (6)
+
+Sums over the days where every language reached both answers and was timed.
+
+| Language | Total | Commands | Failed | Compile errors | Failing tests | Runtime errors | Size | Part 1 + Part 2 | Whole runs |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Locus go 0.1.0 | 0:55 | 7 | 0 | 0 | 0 | 0 | 1321 | 8.44 ms | 22 ms |
+| Python 3.14.1 | 0:47 | 4 | 0 | 0 | 0 | 0 | 1817 | 4.02 ms | 92 ms |
+| Rust 1.100.1 | 0:56 | 4 | 0 | 0 | 0 | 0 | 2605 | 0.84 ms | 7.50 ms |
