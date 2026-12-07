@@ -1,0 +1,15 @@
+# Advent of Code 2026
+
+Solutions written in [Locus](../locus), a small language built alongside this year's puzzles.
+
+```powershell
+..\locus\scripts\build.ps1                          # build the compiler once (bin\go\locus.exe)
+.\scripts\locus.ps1 new 1 locus                     # locus\day01\day01.loc from a template
+.\scripts\fetch-input.ps1 1                         # needs $env:AOC_SESSION
+.\scripts\locus.ps1 test locus\day01\day01.loc      # example tests
+.\scripts\locus.ps1 run locus\day01\day01.loc       # answers for your input
+```
+
+Set `$env:LOCUS` to use a different implementation of the language, such as `..\locus\bin\rust\locus.exe`.
+
+Puzzle inputs are not committed, as Advent of Code asks.
