@@ -14,23 +14,40 @@ body
   (to - from - 1) % 6 + 1
 end hop
 
+// The program as colour indexes into `colors`.
+def program(input: Text) -> List[Int]
+body
+  chars(trim(input)).map(fn(c) => unwrap(index_of(colors, c)))
+end program
+
 def part1(input: Text) -> Int
   why "Total distance the robot travels following its program from a red waypoint."
   test part1_example, part1_more_examples
 body
   var at = 0
   var total = 0
-  for c in chars(trim(input)) do
-    let next = unwrap(index_of(colors, c))
-    total = total + hop(at, next)
+  for next in program(input) do
+    total += hop(at, next)
     at = next
   end for
   total
 end part1
 
 def part2(input: Text) -> Int
+  why "Total distance when every step uses the remaining instruction that moves the robot furthest."
+  test part2_examples
 body
-  0
+  var left = program(input).counts()
+  var at = 0
+  var total = 0
+  while not left.is_empty() do
+    let next = left.keys().max_by(fn(c) => hop(at, c))
+    total += hop(at, next)
+    at = next
+    left[next] -= 1
+    if left[next] == 0 then left.remove(next) end if
+  end while
+  total
 end part2
 
 test part1_example
@@ -40,3 +57,7 @@ end part1_example
 test part1_more_examples
   ["roygbv", "vbgyor", "vvvvvv"].map(part1) == [11, 30, 35]
 end part1_more_examples
+
+test part2_examples
+  ["rybryb", "vrvbvg", "groovyyoyo", "roygbvroygbvroygbv"].map(part2) == [32, 33, 55, 103]
+end part2_examples
