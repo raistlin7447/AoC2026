@@ -99,7 +99,9 @@ foreach ($ref in Import-Csv (Join-Path $root 'references.csv')) {
         finally { Pop-Location }
         $same = $true
         foreach ($part in 1, 2) {
-            $answer = if ($printed.Count -ge $part) { (-split $printed[$part - 1])[-1] } else { '' }
+            # The last word of the line, with a printed tuple such as `(43, 37)` read as `43,37`.
+            $line = if ($printed.Count -ge $part) { ($printed[$part - 1] -replace '[()\[\]]', '') -replace ',\s+', ',' } else { '' }
+            $answer = if ($line) { (-split $line)[-1] } else { '' }
             if ($locusAnswers[$n].ContainsKey($part) -and $locusAnswers[$n][$part] -ne $answer) {
                 $same = $false
                 Write-Warning "day $n part $part ($($ref.who)): answer $answer differs from Locus's $($locusAnswers[$n][$part])"

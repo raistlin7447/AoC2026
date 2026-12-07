@@ -16,7 +16,7 @@ both off. The gap between them is what the checks cost.
 | 3 | 0.76 ms | 61 ms | 72 ms | 0.75 ms | 60 ms | go 0.1.0 | 2026-12-07 |
 | 4 | 2.23 ms | 11 ms | 22 ms | 2.13 ms | 11 ms | go 0.1.0 | 2026-12-07 |
 | 5 | 0.07 ms | 8.04 ms | 18 ms | 0.07 ms | 8.44 ms | go 0.1.0 | 2026-12-07 |
-| 6 | 3.39 ms | 4.28 ms | 18 ms | 4.23 ms | 4.21 ms | go 0.1.0 | 2026-12-07 |
+| 6 | 3.15 ms | 3.29 ms | 17 ms | 3.14 ms | 3.12 ms | go 0.1.0 | 2026-12-07 |
 
 ## Other implementations
 
@@ -42,3 +42,4 @@ Locus in release mode (no contracts, like the others); "slower" there means Locu
 | 4 | Perry | Python | - | 133 ms | - | reported; part 2 as measured during day 4 (locus PLAN.md); source not on GitHub | part 2 12.6x faster |
 | 5 | Bill | Python 3.14.1 | 0.35 ms | 12 ms | - | measured | part 1 5.3x faster, part 2 1.4x faster |
 | 5 | nforrester | Rust 1.100.1 | - | - | 13 ms | measured | whole run 1.4x **slower** |
+| 6 | nforrester | Rust 1.100.1 | - | - | 9.00 ms | measured | whole run 1.9x **slower** |
