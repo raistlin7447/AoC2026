@@ -3,9 +3,10 @@
 #   .\scripts\timings.ps1 -Day 3     # just day 3 (or -Day 1,2)
 #   .\scripts\timings.ps1 -Runs 11   # more runs for steadier numbers
 #
-# Each day runs -Runs times. The median is recorded for each part (time inside part1/part2 as
-# reported by `locus run --json`) and for the whole process (start-up, compile and both parts).
-# Rows are kept per day and implementation, so a Rust build ($env:LOCUS) adds rows beside Go's.
+# Each day runs -Runs times in each mode: default (contracts and runtime checks on) and --release
+# (both off). The median is recorded for each part (time inside part1/part2 as reported by
+# `locus run --json`) and for the whole process (start-up, compile and both parts). Rows are kept per
+# day, implementation and mode, so a Rust build ($env:LOCUS) adds rows beside Go's.
 # Days without an input file on this machine keep their previous rows.
 param(
     [int[]]$Day = @(),
@@ -25,7 +26,12 @@ $impl = if ($ver -match '^locus (\S+) \((\S+)\)') { "$($Matches[2]) $($Matches[1
 
 $csv = Join-Path $root 'timings.csv'
 $rows = @()
-if (Test-Path $csv) { $rows = @(Import-Csv $csv) }
+if (Test-Path $csv) {
+    # Rows from before modes were recorded were measured in default mode.
+    $rows = @(Import-Csv $csv | Select-Object day, implementation,
+        @{ n = 'mode'; e = { if ($_.mode) { $_.mode } else { 'default' } } },
+        part1_ms, part2_ms, whole_run_ms, runs, measured)
+}
 
 function Get-Median([double[]]$xs) {
     $s = $xs | Sort-Object
@@ -45,40 +51,46 @@ foreach ($d in $days) {
         Write-Host "$($d.Name): skipped (no solution or no input)"
         continue
     }
-    $p1 = @(); $p2 = @(); $whole = @()
-    $failed = $false
-    for ($i = 0; $i -lt $Runs; $i++) {
-        $sw = [Diagnostics.Stopwatch]::StartNew()
-        $out = & $exe run --json $src 2>$null
-        $sw.Stop()
-        if ($LASTEXITCODE -ne 0) { $failed = $true; break }
-        $whole += $sw.Elapsed.TotalMilliseconds
-        foreach ($line in $out) {
-            if (-not $line.StartsWith('{')) { continue }
-            $j = $line | ConvertFrom-Json
-            if ($j.kind -ne 'answer') { continue }
-            if ($j.part -eq 1) { $p1 += [double]$j.ms } else { $p2 += [double]$j.ms }
+    foreach ($mode in 'default', 'release') {
+        $flags = @()
+        if ($mode -eq 'release') { $flags = @('--release') }
+        $p1 = @(); $p2 = @(); $whole = @()
+        $failed = $false
+        for ($i = 0; $i -lt $Runs; $i++) {
+            $sw = [Diagnostics.Stopwatch]::StartNew()
+            $out = & $exe run --json @flags $src 2>$null
+            $sw.Stop()
+            if ($LASTEXITCODE -ne 0) { $failed = $true; break }
+            $whole += $sw.Elapsed.TotalMilliseconds
+            foreach ($line in $out) {
+                if (-not $line.StartsWith('{')) { continue }
+                $j = $line | ConvertFrom-Json
+                if ($j.kind -ne 'answer') { continue }
+                if ($j.part -eq 1) { $p1 += [double]$j.ms } else { $p2 += [double]$j.ms }
+            }
         }
+        if ($failed) {
+            Write-Warning "$($d.Name): locus run $flags failed; run it directly to see the error"
+            continue
+        }
+        $row = [pscustomobject]@{
+            day            = $n
+            implementation = $impl
+            mode           = $mode
+            part1_ms       = if ($p1.Count) { [math]::Round((Get-Median $p1), 3) } else { '' }
+            part2_ms       = if ($p2.Count) { [math]::Round((Get-Median $p2), 3) } else { '' }
+            whole_run_ms   = [math]::Round((Get-Median $whole), 1)
+            runs           = $Runs
+            measured       = (Get-Date -Format 'yyyy-MM-dd')
+        }
+        $rows = @($rows | Where-Object {
+                -not ([int]$_.day -eq $n -and $_.implementation -eq $impl -and $_.mode -eq $mode) }) + $row
+        Write-Host ("{0} {1}: part 1 {2} ms, part 2 {3} ms, whole run {4} ms" -f $d.Name, $mode, $row.part1_ms,
+            $row.part2_ms, $row.whole_run_ms)
     }
-    if ($failed) {
-        Write-Warning "$($d.Name): locus run failed; run it directly to see the error"
-        continue
-    }
-    $row = [pscustomobject]@{
-        day            = $n
-        implementation = $impl
-        part1_ms       = if ($p1.Count) { [math]::Round((Get-Median $p1), 3) } else { '' }
-        part2_ms       = if ($p2.Count) { [math]::Round((Get-Median $p2), 3) } else { '' }
-        whole_run_ms   = [math]::Round((Get-Median $whole), 1)
-        runs           = $Runs
-        measured       = (Get-Date -Format 'yyyy-MM-dd')
-    }
-    $rows = @($rows | Where-Object { -not ([int]$_.day -eq $n -and $_.implementation -eq $impl) }) + $row
-    Write-Host ("{0}: part 1 {1} ms, part 2 {2} ms, whole run {3} ms" -f $d.Name, $row.part1_ms, $row.part2_ms,
-        $row.whole_run_ms)
 }
 
-$rows = @($rows | Sort-Object { [int]$_.day }, implementation)
+$rows = @($rows | Sort-Object { [int]$_.day }, implementation, mode)
 $rows | Export-Csv $csv -NoTypeInformation
 
 function Format-Ms($v) {
@@ -97,14 +109,23 @@ $md = @(
     'Part times are the time spent inside `part1` / `part2` on the real input. "Whole run" is the full',
     '`locus run` process: start-up, compiling the file, reading the input and both parts.',
     '',
-    "Machine: $cpu. Default mode (contracts and runtime checks on).",
+    "Machine: $cpu.",
     '',
-    '| Day | Part 1 | Part 2 | Whole run | Implementation | Measured |',
-    '| ---: | ---: | ---: | ---: | --- | --- |'
+    'Default mode has contracts and runtime type checks on. Release mode is `locus run --release`, with',
+    'both off. The gap between them is what the checks cost.',
+    '',
+    '| Day | Part 1 | Part 2 | Whole run | Part 1 (release) | Part 2 (release) | Implementation | Measured |',
+    '| ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |'
 )
-foreach ($r in $rows) {
-    $md += "| $($r.day) | $(Format-Ms $r.part1_ms) | $(Format-Ms $r.part2_ms) | $(Format-Ms $r.whole_run_ms) | " +
-        "$($r.implementation) | $($r.measured) |"
+$groups = $rows | Group-Object { "$($_.day)|$($_.implementation)" }
+foreach ($g in $groups) {
+    $def = $g.Group | Where-Object { $_.mode -eq 'default' } | Select-Object -First 1
+    $rel = $g.Group | Where-Object { $_.mode -eq 'release' } | Select-Object -First 1
+    $any = $g.Group[0]
+    $dates = @($g.Group | ForEach-Object { $_.measured } | Sort-Object -Unique)
+    $md += "| $($any.day) | $(Format-Ms $def.part1_ms) | $(Format-Ms $def.part2_ms) | " +
+        "$(Format-Ms $def.whole_run_ms) | $(Format-Ms $rel.part1_ms) | $(Format-Ms $rel.part2_ms) | " +
+        "$($any.implementation) | $($dates[-1]) |"
 }
 $md | Set-Content -Encoding ascii (Join-Path $root 'TIMINGS.md')
 Write-Host "updated timings.csv and TIMINGS.md"

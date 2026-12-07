@@ -10,7 +10,8 @@ the sibling repo `..\locus`. Add that folder to the session when a puzzle needs 
 - `locus/dayNN/dayNN_input.txt`: the user's puzzle input. It is gitignored because AoC asks that
   inputs are not published.
 - `scripts/locus.ps1`: runs the toolchain (`$env:LOCUS`, else `..\locus\bin\go\locus.exe`).
-- `scripts/timings.ps1 [-Day N]`: measures each day's parts (median of 5 runs) into `TIMINGS.md`.
+- `scripts/timings.ps1 [-Day N]`: measures each day's parts (median of 5 runs), in default and `--release`
+  mode, into `TIMINGS.md`.
 - `scripts/fetch-input.ps1 <day>`: downloads an input with the user's `$env:AOC_SESSION` cookie.
   Never ask for, print, or handle the cookie yourself; the user runs this.
 
@@ -27,7 +28,7 @@ the sibling repo `..\locus`. Add that folder to the session when a puzzle needs 
 6. Before committing here, run `..\locus\scripts\conformance.ps1 -Extra .\locus` so every earlier
    day still passes.
 7. Once the user confirms both answers, record the speed: `.\scripts\timings.ps1 -Day <day>` updates
-   `timings.csv` and `TIMINGS.md`. Commit them with the day's part 2. Mention the part times to the user.
+   `timings.csv` and `TIMINGS.md`. Commit them with the day's part 2. Mention the part times (both modes) to the user.
    When a language change could affect speed, rerun `.\scripts\timings.ps1` for all days and commit
    the refresh.
 
