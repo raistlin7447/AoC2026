@@ -8,11 +8,18 @@
 # Replace it the same way when it expires, or remove it with `cmdkey /delete:adventofcode-session`.
 # $env:AOC_SESSION still works when no credential is saved.
 #
+# With -Puzzle it saves the puzzle text instead, as Markdown in puzzles/dayNN.md (gitignored: AoC asks
+# that puzzle text is not republished), with every part the page shows: part 2 appears once part 1's
+# answer is accepted, so run it again then. -Part 1 keeps only part 1.
+#   .\scripts\fetch-input.ps1 6 -Puzzle
+#
 # This script never prints the cookie or a response body, so Claude may run it. AoC asks automated
 # tools to identify themselves; set $env:AOC_USER_AGENT to something with your contact details.
 param(
     [Parameter(Mandatory = $true)][int]$Day,
-    [int]$Year = 2026
+    [int]$Year = 2026,
+    [switch]$Puzzle,
+    [int]$Part = 0
 )
 
 $target = 'adventofcode-session'
@@ -50,12 +57,42 @@ public static class AocCred {
     return [AocCred]::Read($Name)
 }
 
+# Turns one <article class="day-desc"> of a puzzle page into Markdown.
+function ConvertTo-PuzzleMarkdown([string]$Html) {
+    $s = $Html
+    # Code blocks first, keeping their lines; inline markup inside them is dropped.
+    $s = [regex]::Replace($s, '(?s)<pre><code>(.*?)</code></pre>', {
+            param($m)
+            $code = [regex]::Replace($m.Groups[1].Value, '<[^>]+>', '')
+            $fence = '```'
+            "`n$fence`n" + $code.TrimEnd("`n") + "`n$fence`n"
+        })
+    $s = [regex]::Replace($s, '(?s)<h2[^>]*>(.*?)</h2>', { param($m) "`n## " + $m.Groups[1].Value.Trim('- ') + "`n" })
+    $s = [regex]::Replace($s, '(?s)<code><em>(.*?)</em></code>', '**`$1`**')
+    $s = [regex]::Replace($s, '(?s)<em[^>]*>(.*?)</em>', '**$1**')
+    $s = [regex]::Replace($s, '(?s)<code>(.*?)</code>', '`$1`')
+    $s = [regex]::Replace($s, '(?s)<a [^>]*href="([^"]*)"[^>]*>(.*?)</a>', '[$2]($1)')
+    $s = [regex]::Replace($s, '(?s)<li>(.*?)</li>', "- `$1`n")
+    $s = [regex]::Replace($s, '</?(ul|ol)>', "`n")
+    $s = [regex]::Replace($s, '(?s)<p>(.*?)</p>', "`n`$1`n")
+    $s = [regex]::Replace($s, '<[^>]+>', '')
+    $s = [Net.WebUtility]::HtmlDecode($s)
+    return ([regex]::Replace($s, "`n{3,}", "`n`n")).Trim()
+}
+
 $dd = 'day{0:D2}' -f $Day
-$dir = Join-Path $PSScriptRoot "..\locus\$dd"
-$out = Join-Path $dir "$($dd)_input.txt"
-if (Test-Path $out) {
-    Write-Host "$out already exists"
-    exit 0
+if ($Puzzle) {
+    $dir = Join-Path $PSScriptRoot '..\puzzles'
+    $out = Join-Path $dir "$dd.md"
+    $url = "https://adventofcode.com/$Year/day/$Day"
+} else {
+    $dir = Join-Path $PSScriptRoot "..\locus\$dd"
+    $out = Join-Path $dir "$($dd)_input.txt"
+    $url = "https://adventofcode.com/$Year/day/$Day/input"
+    if (Test-Path $out) {
+        Write-Host "$out already exists"
+        exit 0
+    }
 }
 
 $cookie = Get-StoredSecret $target
@@ -72,7 +109,7 @@ $session = New-Object Microsoft.PowerShell.Commands.WebRequestSession
 $session.Cookies.Add((New-Object System.Net.Cookie('session', $cookie, '/', '.adventofcode.com')))
 $cookie = $null
 try {
-    $resp = Invoke-WebRequest -UseBasicParsing -Uri "https://adventofcode.com/$Year/day/$Day/input" `
+    $resp = Invoke-WebRequest -UseBasicParsing -Uri $url `
         -WebSession $session -UserAgent $agent -MaximumRedirection 0 -ErrorAction Stop
 } catch {
     $status = $_.Exception.Response.StatusCode.value__
@@ -84,6 +121,21 @@ try {
     }
     Write-Error "day $Day input: $why"
     exit 1
+}
+if ($Puzzle) {
+    $html = [Text.Encoding]::UTF8.GetString($resp.RawContentStream.ToArray())
+    $parts = @([regex]::Matches($html, '(?s)<article class="day-desc">(.*?)</article>') |
+            ForEach-Object { ConvertTo-PuzzleMarkdown $_.Groups[1].Value })
+    if ($parts.Count -eq 0) {
+        Write-Error "day $Day puzzle: no puzzle text on the page (status $($resp.StatusCode))"
+        exit 1
+    }
+    if ($Part -gt 0) { $parts = @($parts | Select-Object -First $Part) }
+    New-Item -ItemType Directory -Force $dir | Out-Null
+    $md = "# Advent of Code $Year, day $Day`n`n" + ($parts -join "`n`n") + "`n"
+    [IO.File]::WriteAllText((Resolve-Path $dir).Path + "\$dd.md", $md, (New-Object Text.UTF8Encoding $false))
+    Write-Host "saved $out ($($parts.Count) part$(if ($parts.Count -ne 1) { 's' }))"
+    exit 0
 }
 if ($resp.StatusCode -ne 200 -or "$($resp.Headers['Content-Type'])" -notmatch '^text/plain') {
     Write-Error "day $Day input: unexpected response (status $($resp.StatusCode)); the cookie may have expired"

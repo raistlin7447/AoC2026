@@ -7,9 +7,11 @@ from day 6 on every puzzle is solved three times, by three fresh Claude sessions
 protocol: one in Locus (the day's session, CLAUDE.md "Solving a day"), one in Python and one in Rust.
 `scripts\baseline.ps1` turns their logs and solutions into [COMPARISON.md](COMPARISON.md).
 
-Days 1-5 have no baseline. Their Locus solutions were written before this protocol, and a session solving
-them now would start from a known approach (they are in this repo and in the history), so its times
-would not be comparable.
+Days 1-5 were backfilled on 2026-12-07, after their Locus solutions, so read them with care. The Python and
+Rust sessions followed this protocol in fresh contexts without opening the Locus solutions, but the Locus
+side has no iteration numbers (it was solved before the logs existed), and the session that relayed AoC's
+verdicts already knew the answers. Their release speeds compare fairly; their iteration times stand only
+against each other and the later days.
 
 ## Layout
 
@@ -53,11 +55,12 @@ costs nothing; the size is measured on the committed file.
 The day's Locus session (or the user) does this as soon as the puzzle is out:
 
 1. `.\scripts\locus.ps1 start <day>` (the Locus session's own protocol step 1).
-2. Save the puzzle text the user gave to `puzzles\dayNN.md` (part 1 only).
+2. Save the puzzle text: `.\scripts\fetch-input.ps1 <day> -Puzzle` writes `puzzles\dayNN.md` (part 1 only,
+   since part 2 is not on the page yet).
 3. Start two sessions in this folder (no worktree: they write separate files and need the gitignored
    input), fresh context, the same model as the Locus session, each with the brief below. If the user did
    not ask for them in this conversation, propose them as cards for the user to start. Then solve in Locus.
-4. When AoC accepts part 1, append part 2's text to `puzzles\dayNN.md` and message each baseline session:
+4. When AoC accepts part 1, run `.\scripts\fetch-input.ps1 <day> -Puzzle` again (it adds part 2) and message each baseline session:
    whether its part 1 answer was right (never the right value or a hint), and that part 2 is in the file.
    A baseline whose part 1 was wrong keeps working on part 1 first.
 5. Same for part 2. Once both baselines have the accepted answers and committed, and after

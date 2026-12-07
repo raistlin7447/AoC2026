@@ -40,7 +40,8 @@ From day 6 on, two more fresh sessions solve each puzzle in Python and in Rust, 
 ## Solving a day
 
 0. First command, before anything else: `.\scripts\locus.ps1 start <day>` (and `start <day> 2` first thing
-   when part 2's text arrives). Then save the puzzle text to `puzzles\dayNN.md` and start the Python and
+   when part 2's text arrives). Then save the puzzle text with `.\scripts\fetch-input.ps1 <day> -Puzzle` (again after part 1 is
+   accepted, for part 2) and start the Python and
    Rust baseline sessions with the brief in BASELINE.md ("Running a day with baselines"), or propose them
    if the user has not asked for them. Pass on part 2 and AoC's verdicts to them as that section says.
 1. Read `..\locus\spec\REFERENCE.md` and `..\locus\spec\STDLIB.md`. They are the whole language.
