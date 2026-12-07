@@ -1,0 +1,80 @@
+namespace day04
+
+// The puzzle's example barcodes; `?` is an unreadable color.
+const example = """
+  rgbrgbrgbr
+  ?rv
+  o??v???y
+  ??bg?v??
+  ??b?????
+  ???
+  """
+
+// Part 2's example: one barcode broken across lines.
+const long_example = """
+  rro??
+  ?g
+  ?g???
+  ??r?????
+  ??g?
+  ??
+  yy?v?o
+  ???v
+  b?g??
+  ?y??v?or
+  ????r?o
+  ??
+  ?????
+  ?r??v?r
+  """
+
+// True when repeating some `period` colors can print a barcode whose known colors are `known`
+// (position, color): positions a whole number of periods apart never hold two different colors.
+def repeats_every(known: List[Pair[Int, Text]], period: Int) -> Bool
+  requires period >= 1
+body
+  var color = repeat(None, period)   // the known color for each slot of the cycle
+  for Pair(i, c) in known do
+    let slot = i % period
+    if color[slot] == None then
+      color[slot] = Some(c)
+    elif color[slot] != Some(c) then
+      return false
+    end if
+  end for
+  true
+end repeats_every
+
+// The fewest instructions that print `barcode`.
+def instructions(barcode: Text) -> Int
+  ensures result >= 1 and result <= max(1, length(barcode))
+body
+  let known = chars(barcode).enumerate().filter(_.second != "?")
+  var period = 1
+  while period < length(barcode) and not repeats_every(known, period) do
+    period += 1
+  end while
+  period
+end instructions
+
+def part1(input: Text) -> Int
+  why "Totals the fewest instructions that reprint every barcode."
+  test part1_example
+body
+  lines(input).map(instructions).sum()
+end part1
+
+def part2(input: Text) -> Int
+  why "The fewest instructions that reprint the whole input as one barcode."
+  test part2_example
+body
+  instructions(lines(input).join(""))
+end part2
+
+test part1_example
+  lines(example).map(instructions) == [3, 2, 5, 4, 1, 1] and part1(example) == 16
+end part1_example
+
+test part2_example
+  part2(long_example) == 16
+end part2_example
