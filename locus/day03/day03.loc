@@ -128,23 +128,13 @@ type Point = record
   c: Int
 end Point
 
-def plus(p: Point, d: Point) -> Point
+// Every tree on the map, in reading order.
+def trees(input: Text) -> List[Point]
 body
-  Point(p.r + d.r, p.c + d.c)
-end plus
-
-def minus(p: Point, d: Point) -> Point
-body
-  Point(p.r - d.r, p.c - d.c)
-end minus
-
-// Every tree on the map.
-def trees(input: Text) -> Set[Point]
-body
-  var out = empty_set()
+  var out = []
   for r, row in lines(input) do
     for c, ch in chars(row) do
-      if ch == "#" then out.add(Point(r, c)) end if
+      if ch == "#" then out.push(Point(r, c)) end if
     end for
   end for
   out
@@ -157,7 +147,7 @@ body
   let grid = lines(input).map(chars)
   var total = 0
   for r, row in grid do
-    let cols = (0..row.length()).filter(fn(c) => row[c] == "#")
+    let cols = (0..row.length()).filter(row[_] == "#")
     for Pair(left, right) in cols.pairs() do
       let below = r + right - left
       if below < grid.length() and grid[below][left] == "#" and grid[below][right] == "#" then
@@ -169,21 +159,24 @@ body
 end part1
 
 def part2(input: Text) -> Int
+  ensures result >= part1(input)   // a grid-aligned square is a square at rotation zero
   why "Counts squares at any rotation with a tree at each corner."
   test part2_examples
 body
-  let all = trees(input)
-  // Each pair of trees is a side; the square lies a quarter turn of that side to one side or the other.
-  // Every square is found once from each of its four sides.
-  var sides = 0
-  for Pair(a, b) in all.pairs() do
-    let side = b.minus(a)
-    let turn = Point(side.c, -side.r)
-    if all.contains(a.plus(turn)) and all.contains(b.plus(turn)) then sides += 1 end if
-    if all.contains(a.minus(turn)) and all.contains(b.minus(turn)) then sides += 1 end if
+  let spots = trees(input)
+  let all = set_of(spots)
+  // Read from its left end, two opposite sides of each square point right and level or down, and the
+  // square lies a quarter turn clockwise, (dr, dc) to (dc, -dr), from exactly one of them. In reading
+  // order `b` is never above `a`, so those sides are the pairs with `b` to the right.
+  var squares = 0
+  for Pair(a, b) in spots.pairs() do
+    let dr = b.r - a.r
+    let dc = b.c - a.c
+    if dc > 0 and all.contains(Point(a.r + dc, a.c - dr)) and all.contains(Point(b.r + dc, b.c - dr)) then
+      squares += 1
+    end if
   end for
-  assert(sides % 4 == 0, "every square has four sides")
-  sides / 4
+  squares
 end part2
 
 test part1_examples
