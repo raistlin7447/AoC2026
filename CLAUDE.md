@@ -53,18 +53,20 @@ From day 6 on, two more fresh sessions solve each puzzle in Python and in Rust, 
    Give the user the answers to submit. Never submit them yourself. Always go through
    `scripts\locus.ps1` (not the binary directly) while writing a solution, so every mistake is logged.
 5. When Locus gets in the way, improve the language rather than contorting the solution. Follow
-   `..\locus\CLAUDE.md`, commit the language change there first, then commit the solution here.
-   Log the friction in `..\locus\PLAN.md`.
-6. Before committing here, run `..\locus\scripts\conformance.ps1 -Extra .\locus` so every earlier
-   day still passes.
-7. Once the user confirms both answers, record the speed: `.\scripts\timings.ps1 -Day <day>` updates
-   `timings.csv` and `TIMINGS.md`, and `.\scripts\drafts.ps1 -Day <day>` updates `drafts.csv` and
-   `DRAFTS.md`. Once both baselines have the answers, `.\scripts\baseline.ps1 -Day <day>` updates
+   `..\locus\CLAUDE.md`: a language change lands in both the Go and the Rust implementation, commit it
+   there first, then commit the solution here. Log the friction in `..\locus\PLAN.md`.
+6. Before committing here, run `..\locus\scripts\conformance.ps1 -Extra .\locus` with each binary (the
+   second time with `-Locus ..\locus\bin\rust\locus.exe`) so every earlier day still passes in both.
+7. Once the user confirms both answers, record the speed with both implementations:
+   `.\scripts\timings.ps1 -Day <day>` with Go's binary, then again with `$env:LOCUS` set to
+   `..\locus\bin\rust\locus.exe`, updates `timings.csv` and `TIMINGS.md`; and
+   `.\scripts\drafts.ps1 -Day <day>` updates `drafts.csv` and `DRAFTS.md`. Once both baselines have the answers, `.\scripts\baseline.ps1 -Day <day>` updates
    `baseline.csv` and `COMPARISON.md`. Commit them with the day's part 2. Mention the part times (both
    modes) to the user, and the mistakes the log counted. When a code recurs or a fix pointed the wrong
-   way, improve the diagnostic in `..\locus` (see `hints.go`) and note it in `..\locus\PLAN.md`'s friction log.
-   When a language change could affect speed, rerun `.\scripts\timings.ps1` for all days and commit
-   the refresh.
+   way, improve the diagnostic in `..\locus` (see `hints.go` and `hints.rs`) and note it in
+   `..\locus\PLAN.md`'s friction log.
+   When a language change could affect speed, rerun `.\scripts\timings.ps1` for all days, with both
+   binaries, and commit the refresh.
 8. Reflect, once `COMPARISON.md` has the day (the baselines are committed, so reading them no longer
    affects the timings). Read `python\dayNN\dayNN.py`, `rust\src\bin\dayNN.rs` and the day's rows in
    `COMPARISON.md`, `TIMINGS.md` and `DRAFTS.md`, and compare them with the Locus solution, against
@@ -74,9 +76,12 @@ From day 6 on, two more fresh sessions solve each puzzle in Python and in Rust, 
      could have spared.
    - Speed: where either baseline is faster, why (algorithm, data structure, or interpreter cost),
      measured on the same algorithm where possible (profile with `locus run --repeat N --cpuprofile FILE`).
+     Look at both implementations: Go's VM, and Rust's VM with its native tier
+     (`LOCUS_NATIVE_STATS=1` shows what compiled and which instructions still fall back).
    Report a ranked list of concrete changes to the language, stdlib, diagnostics or compiler/VM, each
    with its evidence and expected gain, and log the findings in `..\locus\PLAN.md`'s friction log.
-   Implement only what the user picks; each change follows `..\locus\CLAUDE.md`. A solution in
+   Implement only what the user picks; each change follows `..\locus\CLAUDE.md` and lands in both
+   implementations. Rank by what helps an LLM writing Locus first: Locus is an LLM-first language. A solution in
    another language is evidence, never code to copy into Locus.
 9. When the user shares a friend's solution, add it to `references.csv` (pin the commit) and run
    `.\scripts\references.ps1 -Day <day>`. `timings.ps1` warns wherever another implementation beats
