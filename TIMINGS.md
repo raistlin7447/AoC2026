@@ -15,3 +15,4 @@ both off. The gap between them is what the checks cost.
 | 2 | 0.17 ms | 0.85 ms | 12 ms | 0.16 ms | 0.13 ms | go 0.1.0 | 2026-12-07 |
 | 3 | 1.57 ms | 84 ms | 97 ms | 1.57 ms | 83 ms | go 0.1.0 | 2026-12-07 |
 | 4 | 6.05 ms | 27 ms | 45 ms | 5.72 ms | 27 ms | go 0.1.0 | 2026-12-07 |
+| 5 | 0.10 ms | 33 ms | 46 ms | 0.10 ms | 32 ms | go 0.1.0 | 2026-12-07 |
