@@ -1,0 +1,8 @@
+"day","who","language","repo","path","commit","reported_part1_ms","reported_part2_ms","note"
+"1","Bill","Python","Severag/Advent_of_Code_2026","Day 1/day_1.py","ef6e9081abe7be14a1ce3888acef206930ba1568","","",""
+"2","Bill","Python","Severag/Advent_of_Code_2026","Day 2/day_2.py","ef6e9081abe7be14a1ce3888acef206930ba1568","","",""
+"3","Bill","Python","Severag/Advent_of_Code_2026","Day 3/day_3.py","ef6e9081abe7be14a1ce3888acef206930ba1568","","",""
+"4","Bill","Python","Severag/Advent_of_Code_2026","Day 4/day_4.py","ef6e9081abe7be14a1ce3888acef206930ba1568","","",""
+"5","Bill","Python","Severag/Advent_of_Code_2026","Day 5/day_5.py","ef6e9081abe7be14a1ce3888acef206930ba1568","","",""
+"4","nforrester","Rust","","","","","10","part 2 under 10 ms, as nforrester reported it; not run here"
+"4","Perry","Python","","","","","133","part 2 as measured during day 4 (locus PLAN.md); source not on GitHub"

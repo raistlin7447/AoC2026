@@ -3,3 +3,5 @@
 .aoc-session
 # The toolchain log (scripts\locus.ps1) holds local paths; drafts.csv and DRAFTS.md summarize it.
 .locus-log.jsonl
+# Other people's solutions fetched by scripts\references.ps1: their code, not committed here.
+.references/

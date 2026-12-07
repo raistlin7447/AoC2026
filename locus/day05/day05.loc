@@ -6,7 +6,7 @@ const example = """
   """
 
 type Button = union
-  Append(Text)        // [A]
+  Append(Int, Int)    // [A]: A's value, and 10 to the power of its digit count
   Times(Int)          // [*A]
   Divide(Int)         // [/A]
   Swap(Text, Text)    // [A->B]
@@ -15,90 +15,52 @@ type Button = union
 end Button
 
 def parse_button(word: Text) -> Button
-  requires starts_with(word, "[") and ends_with(word, "]")
 body
-  let label = slice(word, 1, -1)
-  if label == "oct" then Oct
-  elif label == "bksp" then Backspace
-  elif starts_with(label, "*") then Times(to_int(slice(label, 1, length(label))))
-  elif starts_with(label, "/") then Divide(to_int(slice(label, 1, length(label))))
-  elif contains(label, "->") then do
-    let parts = split(label, "->")
-    Swap(parts[0], parts[1])
-  end do
-  else Append(label)
-  end if
+  match word
+    "[oct]" -> Oct
+    "[bksp]" -> Backspace
+    "[*" ++ a ++ "]" -> Times(to_int(a))
+    "[/" ++ a ++ "]" -> Divide(to_int(a))
+    "[" ++ a ++ "->" ++ b ++ "]" -> Swap(a, b)
+    "[" ++ a ++ "]" -> Append(to_int(a), pow(10, length(a)))
+    _ -> fail("not a button: " ++ word)
+  end match
 end parse_button
-
-// The digits of `n` in base 8, read as a decimal number.
-def octal(n: Int) -> Int
-  requires n >= 0
-body
-  if n < 8 then n else octal(n / 8) * 10 + n % 8 end if
-end octal
 
 def press(value: Int, button: Button) -> Int
   requires value >= 0
 body
   match button
-    Append(a) -> if value == 0 then to_int(a) else to_int(str(value) ++ a) end if
+    Append(a, shift) -> value * shift + a     // on a 0 this gives a, as replacing it should
     Times(a) -> value * a
     Divide(a) -> value / a
     Swap(a, b) -> to_int(replace(str(value), a, b))
-    Oct -> octal(value)
+    Oct -> to_int(to_base(value, 8))
     Backspace -> value / 10
   end match
 end press
-
-// Whether a screen of `digits` digits (None: unlimited) can show `value`.
-def fits(value: Int, digits: Option[Int]) -> Bool
-body
-  match digits
-    Some(d) -> length(str(value)) <= d
-    None -> true
-  end match
-end fits
-
-// Every value the screen can show after at most `presses` button presses, starting from 0.
-// A press whose result would not fit on the screen does nothing.
-def reachable(buttons: List[Button], presses: Int, digits: Option[Int]) -> Set[Int]
-  requires presses >= 0
-body
-  var seen = set_of([0])
-  var frontier = [0]
-  var pressed = 0
-  while pressed < presses and not frontier.is_empty() do
-    var next = []
-    for value in frontier do
-      for button in buttons do
-        let shown = press(value, button)
-        if fits(shown, digits) and seen.add(shown) then next.push(shown) end if
-      end for
-    end for
-    frontier = next
-    pressed += 1
-  end while
-  seen
-end reachable
 
 def part1(input: Text) -> Int
   why "Sums every number reachable in at most three button presses."
   test part1_example
 body
-  reachable(words(input).map(parse_button), 3, None).sum()
+  let buttons = words(input).map(parse_button)
+  bfs(0, fn(v) => buttons.map(press(v, _)), 3).keys().sum()
 end part1
 
 def part2(input: Text) -> Int
   why "Sums every number a four-digit screen can reach in any number of presses."
   test part2_example
 body
-  // Only 10,000 values fit on the screen, so the search runs out of new ones within 10,000 presses.
-  reachable(words(input).map(parse_button), 10_000, Some(4)).sum()
+  // A press that would need a fifth digit does nothing, so it reaches no new number.
+  let buttons = words(input).map(parse_button)
+  bfs(0, fn(v) => buttons.map(press(v, _)).filter(_ < 10_000)).keys().sum()
 end part2
 
-test octal_digits
-  octal(123) == 173 and octal(173) == 255
-end octal_digits
+test buttons
+  words(example).map(parse_button) == [Append(9, 10), Times(9), Divide(2), Swap("1", "9"), Oct, Backspace]
+    and parse_button("[12]") == Append(12, 100)
+end buttons
 
 test part1_example
   part1(example) == 4268

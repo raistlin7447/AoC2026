@@ -14,6 +14,10 @@ the sibling repo `..\locus`. Add that folder to the session when a puzzle needs 
 - `scripts/drafts.ps1 [-Day N]`: counts those mistakes per day into `drafts.csv` and `DRAFTS.md`.
 - `scripts/timings.ps1 [-Day N]`: measures each day's parts (median of 5 runs), in default and `--release`
   mode, into `TIMINGS.md`.
+- `references.csv`: friends' solutions to compare speed with (repo, path, pinned commit), or times they
+  reported. `scripts/references.ps1 [-Day N]` fetches them into `.references\` (gitignored; never commit
+  their code), runs each part in fresh processes on our input, checks their answers match ours, and writes
+  `reference-timings.csv`; `TIMINGS.md` then compares them with Locus.
 - `scripts/fetch-input.ps1 <day>`: downloads an input with the user's `$env:AOC_SESSION` cookie.
   Never ask for, print, or handle the cookie yourself; the user runs this.
 
@@ -37,5 +41,9 @@ the sibling repo `..\locus`. Add that folder to the session when a puzzle needs 
    diagnostic in `..\locus` (see `hints.go`) and note it in `..\locus\PLAN.md`'s friction log.
    When a language change could affect speed, rerun `.\scripts\timings.ps1` for all days and commit
    the refresh.
+8. When the user shares a friend's solution, add it to `references.csv` (pin the commit) and run
+   `.\scripts\references.ps1 -Day <day>`. `timings.ps1` warns wherever another implementation beats
+   Locus (release mode); treat that as a reason to make Locus faster (profile with
+   `locus run --repeat N --cpuprofile FILE`), and never let a day that was ahead fall behind.
 
 Commit messages name the day: `Day 3: part 1` / `Day 3: part 2`.

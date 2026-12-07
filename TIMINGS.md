@@ -11,8 +11,26 @@ both off. The gap between them is what the checks cost.
 
 | Day | Part 1 | Part 2 | Whole run | Part 1 (release) | Part 2 (release) | Implementation | Measured |
 | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |
-| 1 | 43 ms | 40 ms | 95 ms | 0.38 ms | 0.34 ms | go 0.1.0 | 2026-12-07 |
-| 2 | 0.17 ms | 0.85 ms | 12 ms | 0.16 ms | 0.13 ms | go 0.1.0 | 2026-12-07 |
-| 3 | 1.57 ms | 84 ms | 97 ms | 1.57 ms | 83 ms | go 0.1.0 | 2026-12-07 |
-| 4 | 6.05 ms | 27 ms | 45 ms | 5.72 ms | 27 ms | go 0.1.0 | 2026-12-07 |
-| 5 | 0.10 ms | 33 ms | 46 ms | 0.10 ms | 32 ms | go 0.1.0 | 2026-12-07 |
+| 1 | 11 ms | 10 ms | 33 ms | 0.21 ms | 0.20 ms | go 0.1.0 | 2026-12-07 |
+| 2 | 0.15 ms | 0.65 ms | 13 ms | 0.13 ms | 0.06 ms | go 0.1.0 | 2026-12-07 |
+| 3 | 0.81 ms | 76 ms | 89 ms | 0.81 ms | 75 ms | go 0.1.0 | 2026-12-07 |
+| 4 | 4.31 ms | 25 ms | 42 ms | 4.17 ms | 25 ms | go 0.1.0 | 2026-12-07 |
+| 5 | 0.06 ms | 8.86 ms | 21 ms | 0.07 ms | 9.27 ms | go 0.1.0 | 2026-12-07 |
+
+## Other implementations
+
+Friends' solutions to the same puzzles. "Measured" rows ran on this machine with the same input, timed
+like Locus (parsing and solving inside one fresh process, median of several runs) by
+`scripts\references.ps1`; their code stays out of this repo (`references.csv` pins where it is).
+"Reported" rows are numbers their authors gave, on other machines. The last column compares each with
+Locus in release mode (no contracts, like the others); "slower" there means Locus lost.
+
+| Day | Who | Language | Part 1 | Part 2 | How | Locus is |
+| ---: | --- | --- | ---: | ---: | --- | --- |
+| 1 | Bill | Python 3.14.1 | 1.87 ms | 0.52 ms | measured | part 1 9.0x faster, part 2 2.6x faster |
+| 2 | Bill | Python 3.14.1 | 0.23 ms | 0.21 ms | measured | part 1 1.7x faster, part 2 3.7x faster |
+| 3 | Bill | Python 3.14.1 | 6.91 ms | 4.48 s | measured | part 1 8.5x faster, part 2 60.0x faster |
+| 4 | Bill | Python 3.14.1 | 3.25 ms | 67 ms | measured | part 1 1.3x **slower**, part 2 2.6x faster |
+| 4 | nforrester | Rust | - | 10 ms | reported; part 2 under 10 ms, as nforrester reported it; not run here | part 2 2.5x **slower** |
+| 4 | Perry | Python | - | 133 ms | reported; part 2 as measured during day 4 (locus PLAN.md); source not on GitHub | part 2 5.2x faster |
+| 5 | Bill | Python 3.14.1 | 0.30 ms | 12 ms | measured | part 1 4.6x faster, part 2 1.2x faster |
