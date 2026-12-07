@@ -94,3 +94,4 @@ New-Item -ItemType Directory -Force $dir | Out-Null
 [IO.File]::WriteAllText((Resolve-Path $dir).Path + "\$($dd)_input.txt", $resp.Content, (New-Object Text.UTF8Encoding $false))
 $lines = @($resp.Content -split "`n" | Where-Object { $_ -ne '' }).Count
 Write-Host "saved $out ($lines lines)"
+exit 0
