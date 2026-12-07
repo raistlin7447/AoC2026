@@ -11,7 +11,7 @@ both off. The gap between them is what the checks cost.
 
 | Day | Part 1 | Part 2 | Whole run | Part 1 (release) | Part 2 (release) | Implementation | Measured |
 | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |
-| 1 | 42 ms | 40 ms | 94 ms | 0.37 ms | 0.33 ms | go 0.1.0 | 2026-12-06 |
-| 2 | 0.17 ms | 0.90 ms | 10 ms | 0.16 ms | 0.13 ms | go 0.1.0 | 2026-12-06 |
-| 3 | 1.82 ms | 93 ms | 106 ms | 1.84 ms | 92 ms | go 0.1.0 | 2026-12-06 |
-| 4 | 6.58 ms | 33 ms | 52 ms | 6.29 ms | 33 ms | go 0.1.0 | 2026-12-06 |
+| 1 | 43 ms | 40 ms | 95 ms | 0.38 ms | 0.34 ms | go 0.1.0 | 2026-12-07 |
+| 2 | 0.17 ms | 0.85 ms | 12 ms | 0.16 ms | 0.13 ms | go 0.1.0 | 2026-12-07 |
+| 3 | 1.57 ms | 84 ms | 97 ms | 1.57 ms | 83 ms | go 0.1.0 | 2026-12-07 |
+| 4 | 6.05 ms | 27 ms | 45 ms | 5.72 ms | 27 ms | go 0.1.0 | 2026-12-07 |
