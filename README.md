@@ -8,8 +8,11 @@ Solutions written in [Locus](../locus), a small language built alongside this ye
 .\scripts\fetch-input.ps1 1                         # needs $env:AOC_SESSION
 .\scripts\locus.ps1 test locus\day01\day01.loc      # example tests
 .\scripts\locus.ps1 run locus\day01\day01.loc       # answers for your input
+.\scripts\timings.ps1 -Day 1                       # record how fast each part runs
 ```
 
 Set `$env:LOCUS` to use a different implementation of the language, such as `..\locus\bin\rust\locus.exe`.
+
+Run times for every day are in [TIMINGS.md](TIMINGS.md).
 
 Puzzle inputs are not committed, as Advent of Code asks.
