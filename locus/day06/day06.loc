@@ -36,11 +36,58 @@ body
   adj.keys().min_by(fn(v) => dists.map(_[v]).max())
 end part1
 
-def part2(input: Text) -> Int
+type Point = record
+  x: Int
+  y: Int
+end Point
+
+// Each light's row and column, with one corner at 0,0 and an edge-adjacent corner at row 0.
+def layout(adj: Map[Int, List[Int]]) -> Map[Int, Point]
 body
-  0
+  let n = isqrt(adj.length())
+  let corners = adj.keys().filter(adj[_].length() == 2)
+  let from_a = bfs(corners[0], fn(v) => adj[v])
+  let b = corners.find(from_a[_] == n - 1).unwrap()
+  let from_b = bfs(b, fn(v) => adj[v])
+  // from_a is r + c and from_b is r + (n - 1 - c).
+  map_of(adj.keys().map(fn(v) => pair(v, Point {
+    x: (from_a[v] + from_b[v] - (n - 1)) / 2,
+    y: (from_a[v] - from_b[v] + (n - 1)) / 2
+  })))
+end layout
+
+// Where `light` lands once lights 1, 2 and 3 sit at p1, p2 and p3.
+def place(input: Text, p1: Point, p2: Point, p3: Point, light: Int) -> Text
+body
+  let g = layout(wires(input))
+  let a = g[1]
+  let r2 = g[2].x - a.x
+  let c2 = g[2].y - a.y
+  let r3 = g[3].x - a.x
+  let c3 = g[3].y - a.y
+  let rt = g[light].x - a.x
+  let ct = g[light].y - a.y
+  let det = r2 * c3 - c2 * r3
+  // Solve p2 - p1 = r2*u + c2*v and p3 - p1 = r3*u + c3*v for the row step u and column step v.
+  let axis = fn(q1, q2, q3) => do
+    let num = rt * ((q2 - q1) * c3 - (q3 - q1) * c2) + ct * ((q3 - q1) * r2 - (q2 - q1) * r3)
+    assert(num % det == 0, "off the lattice")
+    q1 + num / det
+  end do
+  str(axis(p1.x, p2.x, p3.x)) ++ "," ++ str(axis(p1.y, p2.y, p3.y))
+end place
+
+def part2(input: Text) -> Text
+  why "Places light 2026 once lights 1, 2 and 3 are pinned to the manual's coordinates."
+  test part2_example
+body
+  place(input, Point(47, 30), Point(29, 59), Point(56, 35), 2026)
 end part2
 
 test part1_example
   part1(example) == 6
 end part1_example
+
+test part2_example
+  place(example, Point(11, 20), Point(10, 22), Point(12, 20), 7) == "12,22"
+end part2_example

@@ -8,3 +8,4 @@ test that hit a runtime error. Codes are in `..\locus\spec\errors.md`.
 | Day | Commands | Failed | Compile errors | Failing tests | Runtime errors | Codes |
 | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | 5 | 13 | 0 | 0 | 0 | 0 |  |
+| 6 | 6 | 0 | 0 | 0 | 0 |  |
