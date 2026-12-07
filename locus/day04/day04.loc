@@ -36,11 +36,10 @@ body
   var color = repeat(None, period)   // the known color for each slot of the cycle
   for Pair(i, c) in known do
     let slot = i % period
-    if color[slot] == None then
-      color[slot] = Some(c)
-    elif color[slot] != Some(c) then
-      return false
-    end if
+    match color[slot]
+      None -> do color[slot] = Some(c) end do
+      Some(k) -> if k != c then return false end if
+    end match
   end for
   true
 end repeats_every
@@ -51,7 +50,7 @@ def instructions(barcode: Text) -> Int
 body
   let known = chars(barcode).enumerate().filter(_.second != "?")
   var period = 1
-  while period < length(barcode) and not repeats_every(known, period) do
+  while not repeats_every(known, period) do   // period == length(barcode) always fits
     period += 1
   end while
   period
