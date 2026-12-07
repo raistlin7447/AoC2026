@@ -1,0 +1,92 @@
+namespace day05
+
+// The puzzle's example microwave buttons.
+const example = """
+  [9] [*9] [/2] [1->9] [oct] [bksp]
+  """
+
+type Button = union
+  Append(Text)        // [A]
+  Times(Int)          // [*A]
+  Divide(Int)         // [/A]
+  Swap(Text, Text)    // [A->B]
+  Oct                 // [oct]
+  Backspace           // [bksp]
+end Button
+
+def parse_button(word: Text) -> Button
+  requires starts_with(word, "[") and ends_with(word, "]")
+body
+  let label = slice(word, 1, -1)
+  if label == "oct" then Oct
+  elif label == "bksp" then Backspace
+  elif starts_with(label, "*") then Times(to_int(slice(label, 1, length(label))))
+  elif starts_with(label, "/") then Divide(to_int(slice(label, 1, length(label))))
+  elif contains(label, "->") then do
+    let parts = split(label, "->")
+    Swap(parts[0], parts[1])
+  end do
+  else Append(label)
+  end if
+end parse_button
+
+// The digits of `n` in base 8, read as a decimal number.
+def octal(n: Int) -> Int
+  requires n >= 0
+body
+  if n < 8 then n else octal(n / 8) * 10 + n % 8 end if
+end octal
+
+def press(value: Int, button: Button) -> Int
+  requires value >= 0
+body
+  match button
+    Append(a) -> if value == 0 then to_int(a) else to_int(str(value) ++ a) end if
+    Times(a) -> value * a
+    Divide(a) -> value / a
+    Swap(a, b) -> to_int(replace(str(value), a, b))
+    Oct -> octal(value)
+    Backspace -> value / 10
+  end match
+end press
+
+// Every value the screen can show after at most `presses` button presses, starting from 0.
+def reachable(buttons: List[Button], presses: Int) -> Set[Int]
+  requires presses >= 0
+body
+  var seen = set_of([0])
+  var frontier = [0]
+  var pressed = 0
+  while pressed < presses and not frontier.is_empty() do
+    var next = []
+    for value in frontier do
+      for button in buttons do
+        let shown = press(value, button)
+        if seen.add(shown) then next.push(shown) end if
+      end for
+    end for
+    frontier = next
+    pressed += 1
+  end while
+  seen
+end reachable
+
+def part1(input: Text) -> Int
+  why "Sums every number reachable in at most three button presses."
+  test part1_example
+body
+  reachable(words(input).map(parse_button), 3).sum()
+end part1
+
+def part2(input: Text) -> Int
+body
+  0
+end part2
+
+test octal_digits
+  octal(123) == 173 and octal(173) == 255
+end octal_digits
+
+test part1_example
+  part1(example) == 4268
+end part1_example
