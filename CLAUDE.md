@@ -88,4 +88,6 @@ From day 6 on, two more fresh sessions solve each puzzle in Python and in Rust, 
    Locus (release mode); treat that as a reason to make Locus faster (profile with
    `locus run --repeat N --cpuprofile FILE`), and never let a day that was ahead fall behind.
 
-Commit messages name the day: `Day 3: part 1` / `Day 3: part 2`.
+Commit messages name the day: `Day 3: part 1` / `Day 3: part 2`. Commit after each part, but don't push
+then: push once per day, after step 7's commit. A push waits for the user's approval, which would stall a
+run while they are away.
