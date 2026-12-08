@@ -42,11 +42,45 @@ body
   s.slice(p.start - 1, p.start - 1 + p.len).join("")
 end part1
 
-def part2(input: Text) -> Int
+// The letter at 0-based index i of the extended string, found by walking back through the copies
+// instead of building the string. Step k appends k letters after the first n + k(k-1)/2, where n is
+// the seed's length; the j-th of them is the copy of index 2k - 2 - j, which is much earlier.
+def letter_at(seed: Text, i: Int) -> Text
 body
-  0
+  let n = length(seed)
+  var at = i
+  while at >= n do
+    let m = at - n
+    var k = isqrt(2 * m)
+    while k * (k - 1) / 2 > m do k -= 1 end while
+    while k * (k + 1) / 2 <= m do k += 1 end while
+    at = 2 * k - 2 - (m - k * (k - 1) / 2)
+  end while
+  chars(seed)[at]
+end letter_at
+
+def password(p: Params) -> Text
+body
+  (0..p.len).map(fn(j) => letter_at(p.seed, p.start - 1 + j)).join("")
+end password
+
+def part2(input: Text) -> Text
+  why "Reads the password 100000000000000 letters further on, without building the string."
+  test part2_example, part2_matches_part1
+body
+  let p = parse(input)
+  password(p with { start: p.start + 100_000_000_000_000 })
 end part2
 
 test part1_example
   part1(example) == "dceacbed"
 end part1_example
+
+test part2_example
+  part2(example) == "edebcaac"
+end part2_example
+
+// Walking back agrees with building the string for part 1.
+test part2_matches_part1
+  password(parse(example)) == "dceacbed"
+end part2_matches_part1
