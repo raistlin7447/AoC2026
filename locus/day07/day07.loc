@@ -30,17 +30,16 @@ const example3 = """
 // One instruction as a linear equation on the locations it names: the sum of coef[name] * name is
 // Pos(x, y). The same coefficients hold for both coordinates. A location may have several.
 type Eq = record
-  coef: Map[Text, Frac]
-  x: Frac
-  y: Frac
+  coef: Map[Text, Int]
+  x: Int
+  y: Int
 end Eq
 
 def eq(terms: List[Pair[Text, Int]], x: Int, y: Int) -> Eq
 body
-  var coef = empty_map(frac(0))
+  var coef = empty_map(0)
   for Pair(n, k) in terms do coef[n] += k end for
-  coef.retain(fn(_, k) => k != 0)
-  Eq { coef: coef, x: frac(x), y: frac(y) }
+  Eq { coef: coef, x: x, y: y }
 end eq
 
 def equations(input: Text) -> List[Eq]
@@ -59,54 +58,15 @@ body
   end match)
 end equations
 
-// e - k * f, without the terms that cancel.
-def minus(e: Eq, k: Frac, f: Eq) -> Eq
-body
-  var coef = e.coef
-  for n, v in f.coef do coef[n] -= k * v end for
-  coef.retain(fn(_, v) => v != 0)
-  Eq { coef: coef, x: e.x - k * f.x, y: e.y - k * f.y }
-end minus
-
-// e with its `n` term scaled to 1.
-def unit_on(e: Eq, n: Text) -> Eq
-body
-  let k = e.coef[n]
-  var coef = e.coef
-  for m, v in e.coef do coef[m] = v / k end for
-  Eq { coef: coef, x: e.x / k, y: e.y / k }
-end unit_on
-
-// `e` with every name that has a row in `rows` substituted away, except `keep`.
-def reduce(e: Eq, rows: Map[Text, Eq], keep: Text) -> Eq
-body
-  var r = e
-  while true do
-    match r.coef.keys().find(fn(n) => n != keep and rows.contains(n))
-      Some(n) -> r = minus(r, r.coef[n], rows[n])
-      None -> break
-    end match
-  end while
-  r
-end reduce
-
-// Where `name` is, by exact Gaussian elimination over every instruction, then substituting back
-// into its row. It must come out at whole coordinates.
+// Where `name` is, solving every instruction at once, exactly, for each coordinate. It must come out
+// at whole coordinates.
 def locate(input: Text, name: Text) -> Text
 body
-  var rows = empty_map()
-  for row in equations(input) do
-    let e = reduce(row, rows, "")
-    if e.coef.is_empty() then
-      assert(e.x == 0 and e.y == 0, "inconsistent instructions")
-      continue
-    end if
-    let p = e.coef.keys().first()
-    rows[p] = unit_on(e, p)
-  end for
-  let e = reduce(rows[name], rows, name)
-  assert(e.coef.length() == 1, name ++ " is not pinned down")
-  str(to_int(e.x)) ++ "," ++ str(to_int(e.y))
+  let eqs = equations(input)
+  let coefs = eqs.map(_.coef)
+  let x = solve(coefs, eqs.map(_.x)).unwrap()
+  let y = solve(coefs, eqs.map(_.y)).unwrap()
+  str(to_int(x[name])) ++ "," ++ str(to_int(y[name]))
 end locate
 
 def part1(input: Text) -> Text

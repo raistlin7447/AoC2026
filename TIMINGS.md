@@ -21,10 +21,10 @@ both off. The gap between them is what the checks cost.
 | 4 | 1.84 ms | 9.60 ms | 18 ms | 1.65 ms | 5.26 ms | rust 0.1.0 | 2026-12-07 |
 | 5 | 0.07 ms | 8.34 ms | 17 ms | 0.07 ms | 8.38 ms | go 0.1.0 | 2026-12-07 |
 | 5 | 0.06 ms | 5.80 ms | 12 ms | 0.06 ms | 4.25 ms | rust 0.1.0 | 2026-12-07 |
-| 6 | 1.23 ms | 1.72 ms | 11 ms | 1.21 ms | 1.70 ms | go 0.1.0 | 2026-12-07 |
-| 6 | 0.84 ms | 1.04 ms | 8.20 ms | 0.85 ms | 1.05 ms | rust 0.1.0 | 2026-12-07 |
-| 7 | 3.74 ms | 3.50 ms | 16 ms | 3.62 ms | 3.46 ms | go 0.1.0 | 2026-12-07 |
-| 7 | 2.22 ms | 1.95 ms | 11 ms | 2.26 ms | 2.04 ms | rust 0.1.0 | 2026-12-07 |
+| 6 | 1.28 ms | 1.76 ms | 12 ms | 1.24 ms | 1.75 ms | go 0.1.0 | 2026-12-07 |
+| 6 | 0.83 ms | 1.07 ms | 8.50 ms | 0.84 ms | 1.07 ms | rust 0.1.0 | 2026-12-07 |
+| 7 | 2.71 ms | 2.57 ms | 14 ms | 2.69 ms | 2.56 ms | go 0.1.0 | 2026-12-07 |
+| 7 | 1.63 ms | 1.41 ms | 9.70 ms | 1.64 ms | 1.42 ms | rust 0.1.0 | 2026-12-07 |
 
 ## Other implementations
 
@@ -50,5 +50,5 @@ Locus in release mode (no contracts, like the others); "slower" there means Locu
 | 4 | Perry | Python | - | 133 ms | - | reported; part 2 as measured during day 4 (locus PLAN.md); source not on GitHub | part 2 25.3x faster |
 | 5 | Bill | Python 3.14.1 | 0.35 ms | 12 ms | - | measured | part 1 6.3x faster, part 2 2.8x faster |
 | 5 | nforrester | Rust 1.100.1 | - | - | 13 ms | measured | whole run 1.2x faster |
-| 6 | Bill | Python 3.14.1 | 3.53 ms | 4.00 ms | - | measured, answers differ | part 1 4.1x faster, part 2 3.8x faster |
+| 6 | Bill | Python 3.14.1 | 3.53 ms | 4.00 ms | - | measured, answers differ | part 1 4.2x faster, part 2 3.8x faster |
 | 6 | nforrester | Rust 1.100.1 | - | - | 9.39 ms | measured | whole run 1.1x faster |
