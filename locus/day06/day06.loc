@@ -54,25 +54,17 @@ body
   })))
 end layout
 
-// Where `light` lands once lights 1, 2 and 3 sit at p1, p2 and p3.
+// Where `light` lands once lights 1, 2 and 3 sit at p1, p2 and p3: on each axis the coordinate is
+// u * x + v * y + w of the layout's x and y, and the three pinned lights fix u, v and w exactly.
 def place(input: Text, p1: Point, p2: Point, p3: Point, light: Int) -> Text
 body
   let g = layout(wires(input))
-  let a = g[1]
-  let r2 = g[2].x - a.x
-  let c2 = g[2].y - a.y
-  let r3 = g[3].x - a.x
-  let c3 = g[3].y - a.y
-  let rt = g[light].x - a.x
-  let ct = g[light].y - a.y
-  let det = r2 * c3 - c2 * r3
-  // Solve p2 - p1 = r2*u + c2*v and p3 - p1 = r3*u + c3*v for the row step u and column step v.
-  let axis = fn(q1, q2, q3) => do
-    let num = rt * ((q2 - q1) * c3 - (q3 - q1) * c2) + ct * ((q3 - q1) * r2 - (q2 - q1) * r3)
-    assert(num % det == 0, "off the lattice")
-    q1 + num / det
+  let a = [1, 2, 3].map(fn(l) => [g[l].x, g[l].y, 1])
+  let axis = fn(qs) => do
+    let k = solve(a, qs).unwrap()
+    to_int(k[0] * g[light].x + k[1] * g[light].y + k[2])
   end do
-  str(axis(p1.x, p2.x, p3.x)) ++ "," ++ str(axis(p1.y, p2.y, p3.y))
+  str(axis([p1.x, p2.x, p3.x])) ++ "," ++ str(axis([p1.y, p2.y, p3.y]))
 end place
 
 def part2(input: Text) -> Text
