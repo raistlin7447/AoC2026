@@ -81,7 +81,10 @@ From day 6 on, two more fresh sessions solve each puzzle in Python and in Rust, 
    Report a ranked list of concrete changes to the language, stdlib, diagnostics or compiler/VM, each
    with its evidence and expected gain, and log the findings in `..\locus\PLAN.md`'s friction log.
    Implement only what the user picks; each change follows `..\locus\CLAUDE.md` and lands in both
-   implementations. Rank by what helps an LLM writing Locus first: Locus is an LLM-first language. A solution in
+   implementations. To save tokens, give each picked change bigger than a few tool calls (a builtin, a
+   VM or native-tier change, anything that needs a build) its own fresh session in `..\locus`, with a
+   brief that carries the evidence; do only doc lines and one-line fixes in the day's session.
+   Rank by what helps an LLM writing Locus first: Locus is an LLM-first language. A solution in
    another language is evidence, never code to copy into Locus.
 9. When the user shares a friend's solution, add it to `references.csv` (pin the commit) and run
    `.\scripts\references.ps1 -Day <day>`. `timings.ps1` warns wherever another implementation beats
