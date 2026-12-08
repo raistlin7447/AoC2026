@@ -50,4 +50,5 @@ Locus in release mode (no contracts, like the others); "slower" there means Locu
 | 4 | Perry | Python | - | 133 ms | - | reported; part 2 as measured during day 4 (locus PLAN.md); source not on GitHub | part 2 23.3x faster |
 | 5 | Bill | Python 3.14.1 | 0.35 ms | 12 ms | - | measured | part 1 5.5x faster, part 2 2.6x faster |
 | 5 | nforrester | Rust 1.100.1 | - | - | 13 ms | measured | whole run 1.1x faster |
-| 6 | nforrester | Rust 1.100.1 | - | - | 9.00 ms | measured | whole run 1.0x faster |
+| 6 | Bill | Python 3.14.1 | 3.53 ms | 4.00 ms | - | measured, answers differ | part 1 3.9x faster, part 2 3.2x faster |
+| 6 | nforrester | Rust 1.100.1 | - | - | 9.39 ms | measured | whole run 1.1x faster |
