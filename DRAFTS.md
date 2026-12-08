@@ -10,3 +10,4 @@ test that hit a runtime error. Codes are in `..\locus\spec\errors.md`.
 | 5 | 13 | 0 | 0 | 0 | 0 |  |
 | 6 | 6 | 0 | 0 | 0 | 0 |  |
 | 7 | 8 | 3 | 3 | 0 | 1 | E-NAME-UNDEFINED; E-RT-KEY; E-PARSE-PATTERN; E-MATCH-NONEXHAUSTIVE |
+| 8 | 5 | 1 | 2 | 0 | 0 | E-TYPE-MISMATCH x2 |

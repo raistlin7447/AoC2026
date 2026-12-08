@@ -25,6 +25,8 @@ both off. The gap between them is what the checks cost.
 | 6 | 0.83 ms | 1.07 ms | 8.50 ms | 0.84 ms | 1.07 ms | rust 0.1.0 | 2026-12-07 |
 | 7 | 2.71 ms | 2.57 ms | 14 ms | 2.69 ms | 2.56 ms | go 0.1.0 | 2026-12-07 |
 | 7 | 1.63 ms | 1.41 ms | 9.70 ms | 1.64 ms | 1.42 ms | rust 0.1.0 | 2026-12-07 |
+| 8 | 0.10 ms | 0.02 ms | 8.50 ms | 0.10 ms | 0.02 ms | go 0.1.0 | 2026-12-08 |
+| 8 | 0.06 ms | 0.01 ms | 6.30 ms | 0.07 ms | 0.01 ms | rust 0.1.0 | 2026-12-08 |
 
 ## Other implementations
 
