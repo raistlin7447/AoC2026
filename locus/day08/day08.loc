@@ -1,0 +1,52 @@
+﻿namespace day08
+
+// The puzzle's example seed and parameters.
+const example = """
+  Seed: abcde
+  Password start: 60
+  Password length: 8
+  """
+
+type Params = record
+  seed: Text
+  start: Int
+  len: Int
+end Params
+
+def parse(input: Text) -> Params
+body
+  let rows = lines(input)
+  let "Seed: " ++ seed = rows[0]
+  Params { seed: trim(seed), start: ints(rows[1])[0], len: ints(rows[2])[0] }
+end parse
+
+// Extends the seed step by step until it holds `n` letters: step k copies the k letters from the
+// k-th (1-based) to the end, reversed.
+def grow(seed: Text, n: Int) -> List[Text]
+body
+  var s = chars(seed)
+  var k = 1
+  while length(s) < n do
+    s.extend(s.slice(k - 1, 2 * k - 1).reverse())
+    k += 1
+  end while
+  s
+end grow
+
+def part1(input: Text) -> Text
+  why "Extends the seed and reads the password from its 1-based start."
+  test part1_example
+body
+  let p = parse(input)
+  let s = grow(p.seed, p.start - 1 + p.len)
+  s.slice(p.start - 1, p.start - 1 + p.len).join("")
+end part1
+
+def part2(input: Text) -> Int
+body
+  0
+end part2
+
+test part1_example
+  part1(example) == "dceacbed"
+end part1_example
