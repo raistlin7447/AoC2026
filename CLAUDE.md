@@ -55,7 +55,7 @@ From day 6 on, two more fresh sessions solve each puzzle in Python and in Rust, 
 5. When Locus gets in the way, improve the language rather than contorting the solution. Follow
    `..\locus\CLAUDE.md`: a language change lands in both the Go and the Rust implementation, commit it
    there first, then commit the solution here. Log the friction in `..\locus\PLAN.md`.
-6. Before committing here, run `..\locus\scripts\conformance.ps1 -Extra .\locus` with each binary (the
+6. Before committing here, run `..\locus\scripts\conformance.ps1 -Extra .\locus, ..\AoC2025\locus` with each binary (the
    second time with `-Locus ..\locus\bin\rust\locus.exe`) so every earlier day still passes in both.
 7. Once the user confirms both answers, record the speed with both implementations:
    `.\scripts\timings.ps1 -Day <day>` with Go's binary, then again with `$env:LOCUS` set to
