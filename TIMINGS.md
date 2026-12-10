@@ -29,6 +29,8 @@ both off. The gap between them is what the checks cost.
 | 8 | 0.07 ms | 0.01 ms | 6.30 ms | 0.07 ms | 0.01 ms | rust 0.1.0 | 2026-12-10 |
 | 9 | 68 ms | 47 ms | 125 ms | 68 ms | 47 ms | go 0.1.0 | 2026-12-10 |
 | 9 | 58 ms | 37 ms | 103 ms | 7.30 ms | 12 ms | rust 0.1.0 | 2026-12-10 |
+| 10 | 1.58 ms | 1.46 s | 1.47 s | 1.60 ms | 1.43 s | go 0.1.0 | 2026-12-10 |
+| 10 | 1.35 ms | 644 ms | 655 ms | 0.96 ms | 379 ms | rust 0.1.0 | 2026-12-10 |
 
 ## Other implementations
 
@@ -43,16 +45,16 @@ Locus in release mode (no contracts, like the others); "slower" there means Locu
 
 | Day | Who | Language | Part 1 | Part 2 | Whole run | How | Locus is |
 | ---: | --- | --- | ---: | ---: | ---: | --- | --- |
-| 1 | Bill | Python 3.14.1 | 1.59 ms | 0.48 ms | - | measured | part 1 7.9x faster, part 2 2.9x faster |
-| 1 | nforrester | Rust 1.100.1 | - | - | 7.84 ms | measured | whole run 1.1x **slower** |
-| 2 | Bill | Python 3.14.1 | 0.25 ms | 0.20 ms | - | measured | part 1 2.2x faster, part 2 3.6x faster |
-| 2 | nforrester | Rust 1.100.1 | - | - | 7.05 ms | measured | whole run 1.1x **slower** |
-| 3 | Bill | Python 3.14.1 | 6.92 ms | 4.53 s | - | measured | part 1 9.5x faster, part 2 147.2x faster |
-| 3 | nforrester | Rust 1.100.1 | - | - | 34 ms | measured | whole run 1.2x **slower** |
-| 4 | Bill | Python 3.14.1 | 3.32 ms | 68 ms | - | measured | part 1 1.8x faster, part 2 7.3x faster |
-| 4 | nforrester | Rust 1.100.1 | - | - | 10 ms | measured | whole run 1.9x **slower** |
-| 4 | Perry | Python | - | 133 ms | - | reported; part 2 as measured during day 4 (locus PLAN.md); source not on GitHub | part 2 14.4x faster |
-| 5 | Bill | Python 3.14.1 | 0.35 ms | 12 ms | - | measured | part 1 5.0x faster, part 2 1.5x faster |
-| 5 | nforrester | Rust 1.100.1 | - | - | 13 ms | measured | whole run 1.3x **slower** |
-| 6 | Bill | Python 3.14.1 | 3.53 ms | 4.00 ms | - | measured, answers differ | part 1 2.9x faster, part 2 2.3x faster |
-| 6 | nforrester | Rust 1.100.1 | - | - | 9.39 ms | measured | whole run 1.2x **slower** |
+| 1 | Bill | Python 3.14.1 | 1.59 ms | 0.48 ms | - | measured | part 1 12.0x faster, part 2 7.8x faster |
+| 1 | nforrester | Rust 1.100.1 | - | - | 7.84 ms | measured | whole run 1.2x faster |
+| 2 | Bill | Python 3.14.1 | 0.25 ms | 0.20 ms | - | measured | part 1 2.3x faster, part 2 3.5x faster |
+| 2 | nforrester | Rust 1.100.1 | - | - | 7.05 ms | measured | whole run 1.1x faster |
+| 3 | Bill | Python 3.14.1 | 6.92 ms | 4.53 s | - | measured | part 1 29.9x faster, part 2 643.7x faster |
+| 3 | nforrester | Rust 1.100.1 | - | - | 34 ms | measured | whole run 2.2x faster |
+| 4 | Bill | Python 3.14.1 | 3.32 ms | 68 ms | - | measured | part 1 4.2x faster, part 2 15.5x faster |
+| 4 | nforrester | Rust 1.100.1 | - | - | 10 ms | measured | whole run 1.2x **slower** |
+| 4 | Perry | Python | - | 133 ms | - | reported; part 2 as measured during day 4 (locus PLAN.md); source not on GitHub | part 2 30.6x faster |
+| 5 | Bill | Python 3.14.1 | 0.35 ms | 12 ms | - | measured | part 1 6.2x faster, part 2 3.8x faster |
+| 5 | nforrester | Rust 1.100.1 | - | - | 13 ms | measured | whole run 1.3x faster |
+| 6 | Bill | Python 3.14.1 | 3.53 ms | 4.00 ms | - | measured, answers differ | part 1 4.2x faster, part 2 3.8x faster |
+| 6 | nforrester | Rust 1.100.1 | - | - | 9.39 ms | measured | whole run 1.1x faster |

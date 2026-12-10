@@ -60,15 +60,19 @@ The best value of a day is in bold, judged among Locus's Rust implementation, Py
 | 9 | Locus go 0.1.0 | | | | | | | | | | | | 68 ms | 47 ms | 125 ms |
 | 9 | Python 3.14.1 | 0:30 | 0:33 | 1:00 | 1:02 | **1:35** | **4** | **0** | 0 | 0 | 0 | **3668** | 292 ms | 106 ms | 487 ms |
 | 9 | Rust 1.100.1 | 0:34 | 0:36 | 1:19 | 1:22 | 1:58 | 5 | 1 | 0 | 1 | 1 | 5062 | 17 ms | **8.49 ms** | 35 ms |
+| 10 | Locus rust 0.1.0 | 0:35 | 0:38 | 0:39 | 0:43 | **1:21** | 5 | **0** | 0 | 0 | 0 | **2169** | 0.96 ms | **379 ms** | **389 ms** |
+| 10 | Locus go 0.1.0 | | | | | | | | | | | | 1.60 ms | 1.43 s | 1.45 s |
+| 10 | Python 3.14.1 | 0:37 | 0:40 | 0:32 | 7:22 | 8:02 | 9 | 3 | 3 | 0 | 0 | 2737 | 2.32 ms | 1.06 s | 1.14 s |
+| 10 | Rust 1.100.1 | 0:41 | 0:44 | 0:33 | 1:39 | 2:23 | **4** | **0** | 0 | 0 | 0 | 3369 | **0.14 ms** | 53.63 s | 53.64 s |
 
-## All days (6, 7, 8, 9)
+## All days (6, 7, 8, 9, 10)
 
 Sums over the days where every language reached both answers and was timed. The Go implementation's
 row sums only its times, over the same days.
 
 | Language | Total | Commands | Failed | Compile errors | Failing tests | Runtime errors | Size | Part 1 + Part 2 | Whole runs |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Locus rust 0.1.0 | 7:54 | 26 | 9 | 5 | 15 | 16 | 9639 | 24 ms | 53 ms |
-| Locus go 0.1.0 | | | | | | | | 124 ms | 158 ms |
-| Python 3.14.1 | 4:42 | 18 | 1 | 0 | 0 | 1 | 7773 | 453 ms | 802 ms |
-| Rust 1.100.1 | 6:05 | 23 | 3 | 0 | 1 | 3 | 12145 | 36 ms | 66 ms |
+| Locus rust 0.1.0 | 9:15 | 31 | 9 | 5 | 15 | 16 | 11808 | 404 ms | 442 ms |
+| Locus go 0.1.0 | | | | | | | | 1.55 s | 1.60 s |
+| Python 3.14.1 | 12:44 | 27 | 4 | 3 | 0 | 1 | 10510 | 1.52 s | 1.94 s |
+| Rust 1.100.1 | 8:28 | 27 | 3 | 0 | 1 | 3 | 15514 | 53.67 s | 53.71 s |
