@@ -1,0 +1,103 @@
+namespace day10
+
+const example = """
+  ###################
+  #@#...#@....#@....#
+  #.#.#.#.###.#.#####
+  #...#.#.#.#.#.#...#
+  #.#####.#.#.#.#.#.#
+  #....S#...#S#...#S#
+  ###################
+
+  #########################
+  #@..#.#@....#@..#.#@....#
+  #.###.#.#####.#.#.#####.#
+  #.....#.#...#.#.#.#.#...#
+  #####.#.#.###.###.#.#.###
+  #....S#....S#....S#....S#
+  #########################
+
+  #########################
+  #@..#...#@....#.#@......#
+  #.#.#.#.#.#####.#.#.#####
+  #.#...#.#.#.....#.#.....#
+  #.#######.#.###.#.#####.#
+  #...#...#.#...#.#.#...#.#
+  #.#.#.###.###.#.#.###.#.#
+  #.#....S#.....#S#...#..S#
+  #########################
+  """
+
+def regions(input: Text) -> List[Grid[Text]]
+  why "Splits the input on blank lines into one grid per region."
+body
+  var out = []
+  var cur = []
+  for line in lines(input) do
+    if trim(line) == "" then
+      if not cur.is_empty() then
+        out.push(grid(cur.map(chars)))
+        cur = []
+      end if
+    else
+      cur.push(line)
+    end if
+  end for
+  if not cur.is_empty() then
+    out.push(grid(cur.map(chars)))
+  end if
+  out
+end regions
+
+def min_moves(g: Grid[Text]) -> Int
+  why "Fewest moves to put every robot on its own shelter: a min-cost matching of BFS distances."
+body
+  let robots = g.positions("@")
+  let shelters = g.positions("S")
+  let big = 1_000_000_000
+  let cost = robots.map(fn(r) => do
+    let d = bfs(r, fn(p) => g.neighbors(p).filter(g[_] != "#"))
+    shelters.map(fn(s) => get_or(d, s, big))
+  end do)
+  let n = shelters.length()
+  var dp = repeat(big, 1 << n)
+  dp[0] = 0
+  for mask in 0..(1 << n) do
+    let i = bit_count(mask)
+    if i < robots.length() and dp[mask] < big then
+      for j in 0..n do
+        if mask & 1 << j == 0 then
+          let next = mask | 1 << j
+          dp[next] = min(dp[next], dp[mask] + cost[i][j])
+        end if
+      end for
+    end if
+  end for
+  var best = big
+  for mask in 0..(1 << n) do
+    if bit_count(mask) == robots.length() then
+      best = min(best, dp[mask])
+    end if
+  end for
+  best
+end min_moves
+
+def part1(input: Text) -> Int
+  why "Advent of Code 2026 day 10, part 1."
+  test part1_example
+body
+  regions(input).map(min_moves).product()
+end part1
+
+def part2(input: Text) -> Int
+body
+  0
+end part2
+
+test region_examples
+  regions(example).map(min_moves) == [28, 36, 48]
+end region_examples
+
+test part1_example
+  part1(example) == 48384
+end part1_example
