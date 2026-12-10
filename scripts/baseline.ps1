@@ -3,7 +3,7 @@
 #   .\scripts\baseline.ps1            # every day that has a start event in a log or a baseline solution
 #   .\scripts\baseline.ps1 -Day 6     # just day 6
 #   .\scripts\baseline.ps1 -Runs 11   # more runs for steadier run times
-#   .\scripts\baseline.ps1 -RenderOnly
+#   .\scripts\baseline.ps1 -RenderOnly  # measure nothing: refresh Locus's speed from timings.csv and render
 #
 # Iteration, from each language's toolchain log (.locus-log.jsonl, .py-log.jsonl, .rs-log.jsonl, all
 # gitignored; scripts\toolchain-log.ps1 has the events):
@@ -17,8 +17,11 @@
 #     the run that printed both answers, counted as scripts\drafts.ps1 counts them. Later commands (a
 #     language change, a check before committing) are not iteration.
 # Size: scripts\size.py (non-whitespace characters without comments, examples and tests).
-# Speed, release mode: Locus from timings.csv (scripts\timings.ps1, `locus run --release`); Python and Rust
-# measured here the same way: -Runs fresh processes, median part times (inside the process, parsing
+# Speed, release mode: Locus from timings.csv (scripts\timings.ps1, `locus run --release`), read on every
+# run, -RenderOnly included. The `locus` row has the Rust implementation's times (its Cranelift native tier
+# is what --release is for) and is the one judged against Python and Rust; a `locus-go` row beside it has
+# the Go implementation's, for reference, and no iteration numbers. Python and Rust are measured here the
+# same way: -Runs fresh processes, median part times (inside the process, parsing
 # included) and median whole process. Python is CPython; Rust is `cargo build --release`, timed already
 # built. Answers that differ from Locus's are flagged.
 # A day whose log is gone keeps its earlier iteration numbers; one without an input keeps its run times.
@@ -180,11 +183,19 @@ if (-not $RenderOnly) {
     if ($Day.Count) { $days = @($days | Where-Object { $Day -contains $_ }) }
 }
 
-$exe = if ($env:LOCUS) { $env:LOCUS } else { Join-Path $root '..\locus\bin\go\locus.exe' }
-$locusVer = (& $exe version)
-$locusImpl = if ($locusVer -match '^locus (\S+) \((\S+)\)') { "$($Matches[2]) $($Matches[1])" } else { $locusVer }
+# Locus's two implementations: the `locus` row's speed is the Rust one's, the `locus-go` row's Go's.
+$locusExes = [ordered]@{
+    locus      = Join-Path $root '..\locus\bin\rust\locus.exe'
+    'locus-go' = Join-Path $root '..\locus\bin\go\locus.exe'
+}
+$locusImpls = @{}
+foreach ($k in $locusExes.Keys) {
+    $v = (& $locusExes[$k] version)
+    $locusImpls[$k] = if ($v -match '^locus (\S+) \((\S+)\)') { "$($Matches[2]) $($Matches[1])" } else { "$v" }
+}
+$exe = $locusExes['locus']
 $versions = @{
-    locus  = "Locus $locusImpl"
+    locus  = "Locus $($locusImpls['locus'])"
     python = (& python --version 2>&1) -replace '^Python ', 'Python '
     rust   = (& rustc --version) -replace '^rustc (\S+).*', 'Rust $1'
 }
@@ -222,14 +233,8 @@ foreach ($n in $days) {
         if ($haveInput -and (Test-Path $src)) {
             switch ($lang) {
                 'locus' {
-                    $t = $timings | Where-Object { [int]$_.day -eq $n -and $_.mode -eq 'release' -and
-                        $_.implementation -eq $locusImpl } | Select-Object -First 1
-                    if ($t) {
-                        $speed = [ordered]@{ part1_ms = $t.part1_ms; part2_ms = $t.part2_ms
-                            whole_run_ms = $t.whole_run_ms; answers = $final }
-                    } else {
-                        Write-Warning "${dd}: no release timing for Locus; run .\scripts\timings.ps1 -Day $n first"
-                    }
+                    # Its times come from timings.csv below; here only the answers it is judged by.
+                    $speed = [ordered]@{ part1_ms = ''; part2_ms = ''; whole_run_ms = ''; answers = $final }
                 }
                 'python' {
                     $harness = Join-Path $PSScriptRoot 'py_harness.py'
@@ -264,7 +269,38 @@ foreach ($n in $days) {
 }
 if (Test-Path $scratchLog) { Remove-Item $scratchLog }
 
-$order = @{ locus = 0; python = 1; rust = 2 }
+# Locus's release times, per implementation, from timings.csv, for every day with a Locus row.
+foreach ($loc in @($rows | Where-Object { $_.language -eq 'locus' })) {
+    $n = [int]$loc.day
+    foreach ($k in $locusExes.Keys) {
+        if ($k -eq 'locus') {
+            $row = $loc
+        } else {
+            $row = $rows | Where-Object { [int]$_.day -eq $n -and $_.language -eq $k } | Select-Object -First 1
+            if (-not $row) {
+                $new = [ordered]@{}
+                foreach ($c in $columns) { $new[$c] = '' }
+                $new.day = $n; $new.language = $k
+                $row = [pscustomobject]$new
+                $rows += $row
+            }
+            $row.answers = $loc.answers
+        }
+        $row.version = "Locus $($locusImpls[$k])"
+        $t = $timings | Where-Object { [int]$_.day -eq $n -and $_.mode -eq 'release' -and
+            $_.implementation -eq $locusImpls[$k] } | Select-Object -First 1
+        if ($t) {
+            $row.part1_ms = $t.part1_ms; $row.part2_ms = $t.part2_ms; $row.whole_run_ms = $t.whole_run_ms
+            $row.measured = $t.measured
+        } else {
+            $row.part1_ms = ''; $row.part2_ms = ''; $row.whole_run_ms = ''; $row.measured = ''
+            Write-Warning ("day{0:D2}: no release timing for Locus {1}; run .\scripts\timings.ps1 -Day {2} with `$env:LOCUS set to {3}" -f
+                $n, $locusImpls[$k], $n, $locusExes[$k])
+        }
+    }
+}
+
+$order = @{ locus = 0; 'locus-go' = 1; python = 2; rust = 3 }
 $rows = @($rows | Sort-Object { [int]$_.day }, { $order[$_.language] })
 if ($rows.Count) {
     $rows | Select-Object $columns | Export-Csv $csv -NoTypeInformation
@@ -316,7 +352,10 @@ $md = @(
     "Release speed, on the same input, median of several fresh processes on $cpu`: part times are inside",
     'the process with parsing included; "Whole run" is the process, which for Locus includes compiling the',
     '`.loc` file and for Python starting CPython; Rust was built with `cargo build --release` beforehand.',
-    'The best value of a day is in bold.',
+    'Locus''s times are `locus run --release` from [TIMINGS.md](TIMINGS.md), on each implementation: its first row',
+    'is the Rust implementation, whose Cranelift native tier is what release mode is for, and carries the',
+    'session''s iteration numbers; the row below it is the Go implementation''s VM, for reference only.',
+    'The best value of a day is in bold, judged among Locus''s Rust implementation, Python and Rust.',
     '',
     '| Day | Language | Example 1 | Answer 1 | Example 2 | Answer 2 | Total | Commands | Failed | Compile errors | Failing tests | Runtime errors | Size | Part 1 | Part 2 | Whole run |',
     '| ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |'
@@ -324,17 +363,23 @@ $md = @(
 $fmtS = { param($v) Format-Secs $v }
 $fmtMs = { param($v) Format-Ms $v }
 foreach ($g in ($rows | Group-Object { [int]$_.day } | Sort-Object { [int]$_.Name })) {
+    $judged = @($g.Group | Where-Object { $_.language -ne 'locus-go' })
     foreach ($r in $g.Group) {
+        if ($r.language -eq 'locus-go') {
+            $md += "| $($r.day) | $($r.version) |" + (' |' * 11) +
+                " $(Format-Ms $r.part1_ms) | $(Format-Ms $r.part2_ms) | $(Format-Ms $r.whole_run_ms) |"
+            continue
+        }
         $lang = $r.version
         if ($r.answers -eq 'differ') { $lang += ' (answers differ)' }
         $a2 = Format-Secs $r.answer2_s
         if ($r.part2_from -and $r.part2_from -ne 'start' -and "$($r.answer2_s)" -ne '') { $a2 += '*' }
         $md += "| $($r.day) | $lang | $(Format-Secs $r.example1_s) | $(Format-Secs $r.answer1_s) | " +
-            "$(Format-Secs $r.example2_s) | $a2 | $(Format-Best $g.Group $r 'total_s' $fmtS) | " +
-            "$(Format-Best $g.Group $r 'commands' $plain) | $(Format-Best $g.Group $r 'failed_commands' $plain) | " +
+            "$(Format-Secs $r.example2_s) | $a2 | $(Format-Best $judged $r 'total_s' $fmtS) | " +
+            "$(Format-Best $judged $r 'commands' $plain) | $(Format-Best $judged $r 'failed_commands' $plain) | " +
             "$(& $plain $r.compile_errors) | $(& $plain $r.failing_tests) | $(& $plain $r.runtime_errors) | " +
-            "$(Format-Best $g.Group $r 'size_chars' $plain) | $(Format-Best $g.Group $r 'part1_ms' $fmtMs) | " +
-            "$(Format-Best $g.Group $r 'part2_ms' $fmtMs) | $(Format-Best $g.Group $r 'whole_run_ms' $fmtMs) |"
+            "$(Format-Best $judged $r 'size_chars' $plain) | $(Format-Best $judged $r 'part1_ms' $fmtMs) | " +
+            "$(Format-Best $judged $r 'part2_ms' $fmtMs) | $(Format-Best $judged $r 'whole_run_ms' $fmtMs) |"
     }
 }
 if ($rows.Count -eq 0) { $md += @('', 'No day has baselines yet: day 6 is the first.') }
@@ -343,7 +388,7 @@ if (@($rows | Where-Object { $_.part2_from -and $_.part2_from -ne 'start' }).Cou
 }
 
 # Totals over the days every language finished, so each sum covers the same puzzles.
-$complete = @($rows | Group-Object { [int]$_.day } | Where-Object {
+$complete = @($rows | Where-Object { $_.language -ne 'locus-go' } | Group-Object { [int]$_.day } | Where-Object {
         $_.Count -eq $langs.Count -and @($_.Group | Where-Object { "$($_.total_s)" -eq '' -or "$($_.whole_run_ms)" -eq '' -or
                 $_.answers -eq 'differ' }).Count -eq 0 })
 if ($complete.Count) {
@@ -351,7 +396,8 @@ if ($complete.Count) {
         '',
         "## All days ($(@($complete | ForEach-Object { $_.Name }) -join ', '))",
         '',
-        'Sums over the days where every language reached both answers and was timed.',
+        'Sums over the days where every language reached both answers and was timed. The Go implementation''s',
+        'row sums only its times, over the same days.',
         '',
         '| Language | Total | Commands | Failed | Compile errors | Failing tests | Runtime errors | Size | Part 1 + Part 2 | Whole runs |',
         '| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |'
@@ -364,6 +410,17 @@ if ($complete.Count) {
         $md += "| $($rs[0].version) | $(Format-Secs (& $sum 'total_s')) | $(& $sum 'commands') | $(& $sum 'failed_commands') | " +
             "$(& $sum 'compile_errors') | $(& $sum 'failing_tests') | $(& $sum 'runtime_errors') | $(& $sum 'size_chars') | " +
             "$(Format-Ms $parts) | $(Format-Ms (& $sum 'whole_run_ms')) |"
+        if ($lang -eq 'locus') {
+            $done = @($complete | ForEach-Object { $_.Name })
+            $gs = @($rows | Where-Object { $_.language -eq 'locus-go' -and $done -contains "$([int]$_.day)" })
+            $timed = @($gs | Where-Object { "$($_.whole_run_ms)" -ne '' })
+            if ($gs.Count -and $timed.Count -eq $done.Count) {
+                $gsum = { param($col) ($gs | ForEach-Object { if ("$($_.$col)" -eq '') { 0 } else { [double]$_.$col } } |
+                        Measure-Object -Sum).Sum }
+                $md += "| $($gs[0].version) |" + (' |' * 7) +
+                    " $(Format-Ms ((& $gsum 'part1_ms') + (& $gsum 'part2_ms'))) | $(Format-Ms (& $gsum 'whole_run_ms')) |"
+            }
+        }
     }
 }
 $md | Set-Content -Encoding ascii (Join-Path $root 'COMPARISON.md')

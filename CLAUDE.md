@@ -27,7 +27,10 @@ From day 6 on, two more fresh sessions solve each puzzle in Python and in Rust, 
   baselines (BASELINE.md), run through `scripts/py.ps1` and `scripts/rs.ps1`, which log like `locus.ps1`
   to `.py-log.jsonl` and `.rs-log.jsonl`. `scripts/baseline.ps1 [-Day N]` compares the three languages'
   iteration (time to example and final answers, commands, mistakes), size and release speed in
-  `baseline.csv` and `COMPARISON.md`. `puzzles/dayNN.md` (gitignored) holds the puzzle text for them.
+  `baseline.csv` and `COMPARISON.md`. Locus's release speed there comes from `timings.csv`: the Rust
+  binary's (its native tier is what `--release` is for), judged against the baselines, with Go's beside it;
+  `-RenderOnly` refreshes it after new timings without re-measuring anything.
+  `puzzles/dayNN.md` (gitignored) holds the puzzle text for them.
 - `scripts/fetch-input.ps1 <day>`: downloads a day's input. It reads the user's AoC session cookie
   from Windows Credential Manager (generic credential `adventofcode-session`), or `$env:AOC_SESSION`.
   Run it yourself, from the PowerShell tool and spelled exactly `.\scripts\fetch-input.ps1 <day>` from

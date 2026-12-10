@@ -5,7 +5,10 @@ the puzzle, thinking, round trips, compiling and running until the answers are r
 release builds. Comparing it with friends' human-written solutions (TIMINGS.md) does not show that, so
 from day 6 on every puzzle is solved three times, by three fresh Claude sessions that follow the same
 protocol: one in Locus (the day's session, CLAUDE.md "Solving a day"), one in Python and one in Rust.
-`scripts\baseline.ps1` turns their logs and solutions into [COMPARISON.md](COMPARISON.md).
+`scripts\baseline.ps1` turns their logs and solutions into [COMPARISON.md](COMPARISON.md). Its Locus
+release speed is the Rust implementation's (`..\locus\bin\rust\locus.exe`, whose Cranelift native tier is
+what `run --release` is for), taken from `timings.csv`; the Go implementation's VM sits in a row beside it,
+for reference, and is not judged.
 
 Days 1-5 were backfilled on 2026-12-07, after their Locus solutions, so read them with care. The Python and
 Rust sessions followed this protocol in fresh contexts without opening the Locus solutions, but the Locus
