@@ -29,74 +29,85 @@ const larger = """
   ..........
   """
 
-const shapes = ["|", "-", "F", "7", "L", "J"]
+// Directions are bits: up 1, right 2, down 4, left 8 (bit k is dirs[k]; the opposite of k is k + 2 mod 4).
 const dirs = [Pos(-1, 0), Pos(0, 1), Pos(1, 0), Pos(0, -1)]
+// Shape i: its tile, the directions it links to, and its base print time.
+const shapes = ["|", "-", "F", "7", "L", "J"]
+const links = [5, 10, 6, 12, 3, 9]
+const costs = [2, 3, 5, 7, 11, 13]
 
-// The directions a trace shape connects to.
-def links(s: Text) -> List[Pos]
+def back(k: Int) -> Int
 body
-  match s
-    "|" -> [Pos(-1, 0), Pos(1, 0)]
-    "-" -> [Pos(0, -1), Pos(0, 1)]
-    "F" -> [Pos(1, 0), Pos(0, 1)]
-    "7" -> [Pos(1, 0), Pos(0, -1)]
-    "L" -> [Pos(-1, 0), Pos(0, 1)]
-    "J" -> [Pos(-1, 0), Pos(0, -1)]
-    _ -> []
-  end match
-end links
+  1 << ((k + 2) % 4)
+end back
 
-def cost(s: Text) -> Int
+// The directions some shape in the shape mask m links to.
+def some_links(m: Int) -> Int
 body
-  match s
-    "|" -> 2
-    "-" -> 3
-    "F" -> 5
-    "7" -> 7
-    "L" -> 11
-    "J" -> 13
-    _ -> 0
-  end match
-end cost
+  var u = 0
+  for i in 0..6 do
+    if m & 1 << i != 0 then
+      u |= links[i]
+    end if
+  end for
+  u
+end some_links
 
-// Whether shape s at p agrees with every neighbour's remaining shapes: it links towards a neighbour
-// only if some shape there links back, and must link where every shape there links back.
-def fits(g: Grid[Text], cand: Grid[List[Text]], p: Pos, s: Text) -> Bool
+// The directions every shape in m links to (none for an empty m).
+def every_link(m: Int) -> Int
 body
-  dirs.all(fn(d) => do
-    let q = p + d
-    let open = g.contains(q) and g[q] != "#"
-    let can = open and cand[q].any(links(_).contains(-d))
-    let must = open and cand[q].all(links(_).contains(-d))
-    if links(s).contains(d) then can else not must end if
-  end do)
-end fits
+  var a = if m == 0 then 0 else 15 end if
+  for i in 0..6 do
+    if m & 1 << i != 0 then
+      a &= links[i]
+    end if
+  end for
+  a
+end every_link
 
-// Each cell's possible shapes once every damaged trace agrees with its neighbours ([] for "#").
-def deduce(input: Text) -> Grid[List[Text]]
+// Each cell's possible shapes as a mask over `shapes`, once every damaged trace agrees with its
+// neighbours: a shape may link only where some neighbouring shape links back, and must link where every
+// one does. 0 for "#".
+def deduce(input: Text) -> Grid[Int]
 body
   let g = grid(input)
-  var cand = grid(g.rows(), g.cols(), shapes)
+  let some = (0..64).map(some_links)
+  let every = (0..64).map(every_link)
+  var cand = grid(g.rows(), g.cols(), 63)
   var stack = []
-  var queued = empty_set()
   for p, ch in g do
     if ch == "#" then
-      cand[p] = []
+      cand[p] = 0
     elif ch == "." then
       stack.push(p)
-      queued.add(p)
     else
-      cand[p] = [ch]
+      cand[p] = 1 << shapes.index_of(ch).unwrap()
     end if
   end for
   while not stack.is_empty() do
     let p = stack.pop()
-    queued.remove(p)
-    let keep = cand[p].filter(fn(s) => fits(g, cand, p, s))
-    if keep.length() < cand[p].length() then
+    var allow = 0
+    var need = 0
+    for k, d in dirs do
+      let q = p + d
+      let n = if g.contains(q) then cand[q] else 0 end if
+      if some[n] & back(k) != 0 then
+        allow |= 1 << k
+      end if
+      if every[n] & back(k) != 0 then
+        need |= 1 << k
+      end if
+    end for
+    var keep = 0
+    for i in 0..6 do
+      if cand[p] & 1 << i != 0 and links[i] & ~allow == 0 and need & ~links[i] == 0 then
+        keep |= 1 << i
+      end if
+    end for
+    if keep != cand[p] then
       cand[p] = keep
       for q in g.neighbors(p) do
-        if g[q] == "." and queued.add(q) then
+        if g[q] == "." then
           stack.push(q)
         end if
       end for
@@ -105,129 +116,120 @@ body
   cand
 end deduce
 
+def print_time(i: Int, p: Pos) -> Int
+body
+  costs[i] * (1 + p.r + 1000 * p.c)
+end print_time
+
 def part1(input: Text) -> Int
   why "Sums the print time of every trace whose shape is known or forced by its neighbours."
   test part1_example
 body
   var total = 0
-  for p, cs in deduce(input) do
-    if cs.length() == 1 then
-      total += cost(cs[0]) * (1 + p.r + 1000 * p.c)
+  for p, m in deduce(input) do
+    if bit_count(m) == 1 then
+      total += print_time(trailing_zeros(m), p)
     end if
   end for
   total
 end part1
 
-// Part 2 works on links between cells. A link's state lives in a grid at doubled coordinates: cell p
-// sits at 2p + (1, 1) and its link in direction d at 2p + (1, 1) + d. 1 is linked, -1 is not, 0 unknown.
+// Part 2: per cell, the directions it links to (`on`) and those it cannot (`off`), as direction masks.
 type State = record
-  e: Grid[Int]
+  on: Grid[Int]
+  off: Grid[Int]
   ends: Grid[Pos]   // for a cell at the end of a linked path, the path's other end (itself when alone)
-  on: Int           // links made so far
+  made: Int         // links made so far
 end State
 
-// Set the link from p towards d to v (1 or -1); v 0 only rechecks p's links.
+// Link p towards dirs[k] (v 1) or rule that link out (v -1); v 0 only rechecks p.
 type Move = record
   p: Pos
-  d: Pos
+  k: Int
   v: Int
 end Move
 
-def ek(p: Pos, d: Pos) -> Pos
-body
-  2 * p + Pos(1, 1) + d
-end ek
-
 // Applies moves and everything they force: a cell has exactly two links, and a link may not close a
 // loop before the loop covers all n cells. None when the moves contradict each other.
-def propagate(g: Grid[Text], n: Int, st: State, moves: List[Move]) -> Option[State]
+def propagate(n: Int, st: State, moves: List[Move]) -> Option[State]
 body
-  var e = st.e
-  var ends = st.ends
   var on = st.on
+  var off = st.off
+  var ends = st.ends
+  var made = st.made
   var todo = moves
   while not todo.is_empty() do
     let m = todo.pop()
     var cells = [m.p]
     if m.v != 0 then
-      let k = ek(m.p, m.d)
-      if e[k] == m.v then
+      let b = 1 << m.k
+      let is_on = on[m.p] & b != 0
+      let is_off = off[m.p] & b != 0
+      if (m.v == 1 and is_on) or (m.v == -1 and is_off) then
         continue
       end if
-      if e[k] != 0 then
+      if is_on or is_off then
         return None
       end if
-      e[k] = m.v
-      cells.push(m.p + m.d)
+      let q = m.p + dirs[m.k]
+      if m.v == 1 then
+        on[m.p] |= b
+        on[q] |= back(m.k)
+      else
+        off[m.p] |= b
+        off[q] |= back(m.k)
+      end if
+      cells.push(q)
     end if
     for c in cells do
-      var linked = 0
-      var unknown = 0
-      for d in dirs do
-        let v = e[ek(c, d)]
-        if v == 1 then
-          linked += 1
-        elif v == 0 then
-          unknown += 1
-        end if
-      end for
+      let open = 15 & ~(on[c] | off[c])
+      let linked = bit_count(on[c])
+      let unknown = bit_count(open)
       if linked > 2 or linked + unknown < 2 then
         return None
       end if
-      if unknown > 0 and (linked == 2 or linked + unknown == 2) then
+      if open != 0 and (linked == 2 or linked + unknown == 2) then
         let v = if linked == 2 then -1 else 1 end if
-        for d in dirs do
-          if e[ek(c, d)] == 0 then
-            todo.push(Move(c, d, v))
+        for k in 0..4 do
+          if open & 1 << k != 0 then
+            todo.push(Move(c, k, v))
           end if
         end for
       end if
     end for
     if m.v == 1 then
-      let q = m.p + m.d
+      let q = m.p + dirs[m.k]
       let x = ends[m.p]
       let y = ends[q]
-      on += 1
+      made += 1
       if x == q then
-        if on != n then
+        if made != n then
           return None
         end if
       else
         ends[x] = y
         ends[y] = x
-        let gap = y - x
-        if dirs.contains(gap) and e[ek(x, gap)] == 0 and on < n - 1 then
-          todo.push(Move(x, gap, -1))
-        end if
+        // Linking the new path's two ends would close a loop too early.
+        match dirs.index_of(y - x)
+          Some(k) if (on[x] | off[x]) & 1 << k == 0 and made < n - 1 -> todo.push(Move(x, k, -1))
+          _ -> unit
+        end match
       end if
     end if
   end while
-  Some(State(e, ends, on))
+  Some(State(on, off, ends, made))
 end propagate
 
-// A link to guess: one at a path's end with the fewest unknown links.
-def pick(g: Grid[Text], e: Grid[Int]) -> Move
+// A link to guess: one at a path's end with the fewest open directions.
+def pick(g: Grid[Text], on: Grid[Int], off: Grid[Int]) -> Move
 body
-  var best = Move(Pos(0, 0), Pos(0, 0), 0)
+  var best = Move(Pos(0, 0), 0, 0)
   var fewest = 5
   for p, ch in g do
-    if ch != "#" then
-      var linked = 0
-      var unknown = 0
-      var guess = Pos(0, 0)
-      for d in dirs do
-        let v = e[ek(p, d)]
-        if v == 1 then
-          linked += 1
-        elif v == 0 then
-          unknown += 1
-          guess = d
-        end if
-      end for
-      if linked == 1 and unknown > 0 and unknown < fewest then
-        fewest = unknown
-        best = Move(p, guess, 1)
-      end if
+    let open = 15 & ~(on[p] | off[p])
+    if ch != "#" and bit_count(on[p]) == 1 and open != 0 and bit_count(open) < fewest then
+      fewest = bit_count(open)
+      best = Move(p, trailing_zeros(open), 1)
     end if
   end for
   best
@@ -235,11 +237,11 @@ end pick
 
 def search(g: Grid[Text], n: Int, st: State, moves: List[Move]) -> Option[State]
 body
-  let s = propagate(g, n, st, moves)?
-  if s.on == n then
+  let s = propagate(n, st, moves)?
+  if s.made == n then
     return Some(s)
   end if
-  let m = pick(g, s.e)
+  let m = pick(g, s.on, s.off)
   if m.v == 0 then
     fail("no path end to extend")
   end if
@@ -255,33 +257,32 @@ def part2(input: Text) -> Int
 body
   let g = grid(input)
   let n = g.count(fn(ch) => ch != "#")
-  var e = grid(2 * g.rows() + 1, 2 * g.cols() + 1, 0)
+  var off = grid(g.rows(), g.cols(), 0)
   var ends = grid(g.rows(), g.cols(), Pos(0, 0))
   var moves = []
   for p, ch in g do
     ends[p] = p
     if ch != "#" then
-      for d in dirs do
+      for k, d in dirs do
         let q = p + d
         if not g.contains(q) or g[q] == "#" then
-          e[ek(p, d)] = -1
+          off[p] |= 1 << k
         end if
       end for
       if ch != "." then
-        for d in dirs do
-          moves.push(Move(p, d, if links(ch).contains(d) then 1 else -1 end if))
+        let l = links[shapes.index_of(ch).unwrap()]
+        for k in 0..4 do
+          moves.push(Move(p, k, if l & 1 << k != 0 then 1 else -1 end if))
         end for
       end if
-      moves.push(Move(p, Pos(0, 0), 0))
+      moves.push(Move(p, 0, 0))
     end if
   end for
-  let s = search(g, n, State(e, ends, 0), moves).unwrap()
+  let s = search(g, n, State(grid(g.rows(), g.cols(), 0), off, ends, 0), moves).unwrap()
   var total = 0
   for p, ch in g do
     if ch != "#" then
-      let ds = dirs.filter(fn(d) => s.e[ek(p, d)] == 1)
-      let shape = shapes.find(links(_).all(ds.contains(_))).unwrap()
-      total += cost(shape) * (1 + p.r + 1000 * p.c)
+      total += print_time(links.index_of(s.on[p]).unwrap(), p)
     end if
   end for
   total
