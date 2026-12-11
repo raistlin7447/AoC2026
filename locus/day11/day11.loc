@@ -1,0 +1,134 @@
+namespace day11
+
+const example = """
+  acc = acc + 48 if acc < 460
+  acc = 1538 - acc
+  acc = 2109 - acc if acc > 1055
+  acc = acc + 513
+  acc = acc + -8 if acc > 1554
+  acc = 3937 - acc
+  acc = 4773 - acc if acc > 2385
+  acc = acc + 1 if acc > 2380
+  acc = 4765 - acc if acc < 2382
+  acc = acc + -1 if acc < 2384
+  acc = 4769 - acc if acc < 2385
+  acc = acc + -359
+  """
+
+type Cond = union
+  Always
+  Less(Int)
+  Greater(Int)
+end Cond
+
+type Instr = record
+  flip: Bool    // true: acc = x - acc; false: acc = acc + x
+  x: Int
+  cond: Cond
+end Instr
+
+def parse_op(op: Text, cond: Cond) -> Instr
+body
+  match op
+    "acc + " ++ x -> Instr(false, to_int(x), cond)
+    x ++ " - acc" -> Instr(true, to_int(x), cond)
+    _ -> fail("bad op: " ++ op)
+  end match
+end parse_op
+
+def parse(input: Text) -> List[Instr]
+body
+  lines(input).map(fn(line) =>
+    match line
+      "acc = " ++ op ++ " if acc < " ++ y -> parse_op(op, Less(to_int(y)))
+      "acc = " ++ op ++ " if acc > " ++ y -> parse_op(op, Greater(to_int(y)))
+      "acc = " ++ op -> parse_op(op, Always)
+      _ -> fail("bad line: " ++ line)
+    end match)
+end parse
+
+def applies(c: Cond, acc: Int) -> Bool
+body
+  match c
+    Always -> true
+    Less(y) -> acc < y
+    Greater(y) -> acc > y
+  end match
+end applies
+
+def execute(prog: List[Instr], start: Int) -> Int
+body
+  var acc = start
+  for ins in prog do
+    if applies(ins.cond, acc) then
+      acc = if ins.flip then ins.x - acc else acc + ins.x end if
+    end if
+  end for
+  acc
+end execute
+
+def part1(input: Text) -> Int
+  why "Runs the logistics program on item 2026."
+  test part1_example
+body
+  execute(parse(input), 2026)
+end part1
+
+type Span = record
+  lo: Int
+  hi: Int
+end Span
+
+def clip(s: Span, lo: Int, hi: Int) -> List[Span]
+body
+  let a = max(s.lo, lo)
+  let b = min(s.hi, hi)
+  if a <= b then [Span(a, b)] else [] end if
+end clip
+
+// Sorts the spans and joins those that overlap or touch.
+def normalize(spans: List[Span]) -> List[Span]
+body
+  var out = []
+  for s in spans.sort_by(_.lo) do
+    if not out.is_empty() and s.lo <= out.last().hi + 1 then
+      let i = out.length() - 1
+      out[i] = Span(out[i].lo, max(out[i].hi, s.hi))
+    else
+      out.push(s)
+    end if
+  end for
+  out
+end normalize
+
+// Every acc value before `ins` that lands in `after` once `ins` runs.
+def preimage(ins: Instr, after: List[Span]) -> List[Span]
+body
+  let big = 1 << 62
+  let undone = after.map(fn(s) =>
+    if ins.flip then Span(ins.x - s.hi, ins.x - s.lo) else Span(s.lo - ins.x, s.hi - ins.x) end if)
+  match ins.cond
+    Always -> normalize(undone)
+    Less(y) -> normalize(undone.flat_map(clip(_, -big, y - 1)) ++ after.flat_map(clip(_, y, big)))
+    Greater(y) -> normalize(undone.flat_map(clip(_, y + 1, big)) ++ after.flat_map(clip(_, -big, y)))
+  end match
+end preimage
+
+def part2(input: Text) -> Int
+  why "Counts the location IDs the program maps to item 2026, running it backwards on spans."
+  test part2_example
+body
+  var spans = [Span(2026, 2026)]
+  for ins in parse(input).reverse() do
+    spans = preimage(ins, spans)
+  end for
+  spans.map(fn(s) => s.hi - s.lo + 1).sum()
+end part2
+
+test part1_example
+  part1(example) == 3545
+end part1_example
+
+test part2_example
+  part2(example) == 40
+end part2_example

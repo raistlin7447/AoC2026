@@ -13,3 +13,4 @@ test that hit a runtime error. Codes are in `..\locus\spec\errors.md`.
 | 8 | 5 | 1 | 2 | 0 | 0 | E-TYPE-MISMATCH x2 |
 | 9 | 9 | 5 | 0 | 15 | 15 | E-RT-UNWRAP x15 |
 | 10 | 5 | 0 | 0 | 0 | 0 |  |
+| 11 | 5 | 0 | 0 | 0 | 0 |  |
