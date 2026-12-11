@@ -78,7 +78,8 @@ From day 6 on, two more fresh sessions solve each puzzle in Python and in Rust, 
      pattern), where Locus needed more commands or mistakes, and what Locus's spec or diagnostics
      could have spared.
    - Speed: where either baseline is faster, why (algorithm, data structure, or interpreter cost),
-     measured on the same algorithm where possible (profile with `locus run --repeat N --cpuprofile FILE`).
+     measured on the same algorithm where possible (profile Go with `locus run --repeat N --cpuprofile FILE`,
+     Rust with `..\locus\scripts\profile.ps1 [-Lines] run FILE --release --repeat N`).
      Look at both implementations: Go's VM, and Rust's VM with its native tier
      (`LOCUS_NATIVE_STATS=1` shows what compiled and which instructions still fall back).
    Report a ranked list of concrete changes to the language, stdlib, diagnostics or compiler/VM, each
@@ -92,7 +93,8 @@ From day 6 on, two more fresh sessions solve each puzzle in Python and in Rust, 
 9. When the user shares a friend's solution, add it to `references.csv` (pin the commit) and run
    `.\scripts\references.ps1 -Day <day>`. `timings.ps1` warns wherever another implementation beats
    Locus (release mode); treat that as a reason to make Locus faster (profile with
-   `locus run --repeat N --cpuprofile FILE`), and never let a day that was ahead fall behind.
+   `locus run --repeat N --cpuprofile FILE`, or `..\locus\scripts\profile.ps1` for Rust), and never let a
+   day that was ahead fall behind.
 
 Commit messages name the day: `Day 3: part 1` / `Day 3: part 2`. Commit after each part, but don't push
 then: push once per day, after step 7's commit. Run the push as its own command, a bare `git push` from the
