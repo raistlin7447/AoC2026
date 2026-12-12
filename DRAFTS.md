@@ -14,3 +14,4 @@ test that hit a runtime error. Codes are in `..\locus\spec\errors.md`.
 | 9 | 9 | 5 | 0 | 15 | 15 | E-RT-UNWRAP x15 |
 | 10 | 5 | 0 | 0 | 0 | 0 |  |
 | 11 | 5 | 0 | 0 | 0 | 0 |  |
+| 12 | 4 | 2 | 2 | 2 | 2 | E-RT-ASSERT x2; E-TYPE-OPERAND x2 |
