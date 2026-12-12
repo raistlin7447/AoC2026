@@ -1,0 +1,210 @@
+namespace day12
+
+const example = """
+  Room "T":
+
+  92tt9
+  2929t
+  TTt2T
+  ttt29
+  99t9t
+
+  ##.##
+  ##..#
+  ..#..
+  #...#
+  ##.##
+
+  Room "t":
+
+  t9tt9
+  9t2tt
+  t9t9t
+  tt22t
+  9tt29
+
+  ##.##
+  ##..#
+  ..#..
+  #..##
+  ##.##
+
+  Room "9":
+
+  92229
+  ttt9t
+  t2ttt
+  t9t29
+  9tt9t
+
+  ##.##
+  ###.#
+  ..#..
+  #.###
+  ##.##
+
+  Room "2":
+
+  92299
+  222t2
+  222t2
+  9t222
+  29229
+
+  ##.##
+  #..##
+  ..#..
+  ##..#
+  ##.##
+  """
+
+const inf = 1 << 60
+
+// Doors are numbered top 0, left 1, right 2, bottom 3; door 3 - d faces door d.
+type Room = record
+  name: Text
+  rec: Grid[Text]
+  mun: Grid[Text]
+end Room
+
+def parse(input: Text) -> List[Room]
+body
+  split(input, "Room \"").filter(_.trim() != "").map(fn(chunk) =>
+    do
+      let name ++ "\":" ++ rest = chunk
+      let ws = words(rest)
+      let n = length(ws) / 2
+      Room(name, grid(ws.take(n).join("\n")), grid(ws.drop(n).join("\n")))
+    end do)
+end parse
+
+def door_pos(n: Int, d: Int) -> Pos
+body
+  let h = n / 2
+  [Pos(0, h), Pos(h, 0), Pos(h, n - 1), Pos(n - 1, h)][d]
+end door_pos
+
+// The 4x4 door-to-door distances (inf when apart) of a room deployed in mundane mode.
+def mundane(g: Grid[Text]) -> List[Int]
+body
+  let n = rows(g)
+  var d = repeat(inf, 16)
+  for a in 0..4 do
+    let dist = bfs(door_pos(n, a), fn(p) => g.neighbors(p).filter(g[_] == "."))
+    for b in 0..4 do
+      d[a * 4 + b] = get_or(dist, door_pos(n, b), inf)
+    end for
+  end for
+  d
+end mundane
+
+// The 4x4 distances between the middle doors of a block made of n x n sub-blocks, the sub-block at
+// (i, j) having distances sub[k] where k = (i * n + j) * 4 + door.
+def block(n: Int, sub: Fn(Int, Int) -> List[Int]) -> List[Int]
+body
+  let h = n / 2
+  let macro = [(0 * n + h) * 4 + 0, (h * n + 0) * 4 + 1, (h * n + n - 1) * 4 + 2, ((n - 1) * n + h) * 4 + 3]
+  var out = repeat(inf, 16)
+  for a in 0..4 do
+    var dist = repeat(inf, n * n * 4)
+    var heap = empty_heap()
+    dist[macro[a]] = 0
+    heap.push(0, macro[a])
+    while length(heap) > 0 do
+      let Pair(du, u) = heap.pop()
+      if du > dist[u] then continue end if
+      let cell = u / 4
+      let d = u % 4
+      let i = cell / n
+      let j = cell % n
+      let m = sub(i, j)
+      for e in 0..4 do
+        let w = m[d * 4 + e]
+        if e != d and w < inf and du + w < dist[cell * 4 + e] then
+          dist[cell * 4 + e] = du + w
+          heap.push(du + w, cell * 4 + e)
+        end if
+      end for
+      let ni = i + [-1, 0, 0, 1][d]
+      let nj = j + [0, -1, 1, 0][d]
+      if ni >= 0 and ni < n and nj >= 0 and nj < n then
+        let v = (ni * n + nj) * 4 + 3 - d
+        if du + 1 < dist[v] then
+          dist[v] = du + 1
+          heap.push(du + 1, v)
+        end if
+      end if
+    end while
+    for b in 0..4 do
+      out[a * 4 + b] = dist[macro[b]]
+    end for
+  end for
+  out
+end block
+
+// The neighbors of node u = (i * n + j) * 4 + door in a block of n x n sub-blocks: the doors of the
+// same sub-block it reaches, and the door it faces in the next sub-block.
+def links(n: Int, sub: Fn(Int, Int) -> List[Int], u: Int) -> List[Int]
+body
+  let cell = u / 4
+  let d = u % 4
+  let i = cell / n
+  let j = cell % n
+  let m = sub(i, j)
+  var out = (0..4).filter(fn(e) => e != d and m[d * 4 + e] < inf).map(cell * 4 + _)
+  let ni = i + [-1, 0, 0, 1][d]
+  let nj = j + [0, -1, 1, 0][d]
+  if ni >= 0 and ni < n and nj >= 0 and nj < n then
+    out.push((ni * n + nj) * 4 + 3 - d)
+  end if
+  out
+end links
+
+// True when no door on the block's rim other than the four middle ones reaches another rim door, so
+// the block behaves as a room with four doors.
+def four_doors(n: Int, sub: Fn(Int, Int) -> List[Int]) -> Bool
+body
+  let h = n / 2
+  let rim = (0..n).flat_map(fn(k) => [(0 * n + k) * 4 + 0, (k * n + 0) * 4 + 1, (k * n + n - 1) * 4 + 2, ((n - 1) * n + k) * 4 + 3])
+  let middles = set_of([(0 * n + h) * 4 + 0, (h * n + 0) * 4 + 1, (h * n + n - 1) * 4 + 2, ((n - 1) * n + h) * 4 + 3])
+  let rim_set = set_of(rim)
+  rim.filter(fn(u) => not middles.contains(u)).all(fn(u) =>
+    bfs(u, fn(v) => links(n, sub, v)).keys().all(fn(v) => v == u or not rim_set.contains(v)))
+end four_doors
+
+// Distances of every room at the level reached after `expansions` recursive expansions plus the
+// starting deployment. A block behaves as four doors only while every ring sub-block off the
+// middle has its outward door dead, which is checked at each level.
+def solve(input: Text, expansions: Int) -> Int
+body
+  let rooms = parse(input)
+  var level = map_of(rooms.map(fn(r) => pair(r.name, mundane(r.mun))))
+  for _ in 0..=expansions do
+    let prev = level
+    for r in rooms do
+      assert(four_doors(rows(r.rec), fn(i, j) => prev[r.rec[Pos(i, j)]]), "a rim door off the middle is live in " ++ r.name)
+    end for
+    level = map_of(rooms.map(fn(r) => pair(r.name, block(rows(r.rec), fn(i, j) => prev[r.rec[Pos(i, j)]]))))
+  end for
+  level["T"][1 * 4 + 2]
+end solve
+
+def part1(input: Text) -> Int
+  why "Advent of Code 2026 day 12, part 1."
+  test part1_example
+body
+  solve(input, 8)
+end part1
+
+def part2(input: Text) -> Int
+body
+  0
+end part2
+
+test unexpanded_example
+  solve(example, 0) == 40
+end unexpanded_example
+
+test part1_example
+  part1(example) == 19472200
+end part1_example
